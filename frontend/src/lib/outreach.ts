@@ -29,10 +29,10 @@ export interface Draft {
   limit?: number;        // LinkedIn connection notes: NOTE_LIMIT
 }
 
-// A free LinkedIn account caps connection notes at 200 characters (Premium allows 300). The
-// account is free as of 2026-11-04, so the touch 1 notes are written to fit 200 with a specific
-// line of eight to twelve words.
-export const NOTE_LIMIT = 200;
+// LinkedIn Premium allows 300-character connection notes (a free account gets 200). The account
+// went Premium on 2026-11-04. Every variant fits 300 with an opening line of up to about 80
+// characters.
+export const NOTE_LIMIT = 300;
 
 export const guessAudience = (title: string | null): Audience =>
   /risk|compliance|audit|bsa/i.test(title ?? '') ? 'risk'
@@ -48,7 +48,7 @@ export interface Context {
 }
 
 export const PLACEHOLDER = '[specific line about them]';
-export const SHORT_PLACEHOLDER = '[specific line, eight to twelve words]';
+export const SHORT_PLACEHOLDER = '[specific line, eight to fifteen words]';
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 
@@ -88,10 +88,10 @@ export function cuDraft(step: 1 | 2 | 3 | 4, ctx: Context, audience: Audience = 
       return {
         channel: 'linkedin_note', step, title: 'Touch 1: LinkedIn connection note', subject: null, limit: NOTE_LIMIT,
         body: audience === 'risk'
-          ? `${ctx.firstName}, I build AI credit unions can show an examiner: approved-policy answers, citations, an audit log. ${line(ctx, true)} Risk is the part vendors skip. Arka`
+          ? `${ctx.firstName}, I work on AI systems credit unions can put in front of an examiner: answers only from approved policies, citations, a five-field audit log. ${line(ctx, true)} Your side of that design is the part most vendors skip. Arka Bala`
           : audience === 'tech'
-            ? `${ctx.firstName}, I build retrieval inside a credit union's own tenant, with no training on member data. ${line(ctx, true)} Connecting as a peer first. Arka`
-            : `${ctx.firstName}, I write on AI and NCUA exams for Southern California credit unions. ${line(ctx, true)} Connecting so you see the work before I ask for time. Arka`,
+            ? `${ctx.firstName}, I build retrieval systems inside a credit union's own tenant: no training on member data, role-based access, version pinning. ${line(ctx, true)} Connecting as a peer first; the architecture notes are on tenorworth.com. Arka Bala`
+            : `${ctx.firstName}, I write about AI and NCUA exam expectations for Southern California credit unions. ${line(ctx, true)} Connecting so you can see the work before I ask for any of your time. Arka Bala, San Diego`,
       };
     case 2: {
       const intro = audience === 'risk'
@@ -172,7 +172,7 @@ export function partnerDraft(step: 1 | 2 | 3 | 4, ctx: Context, persona: Partner
     case 1:
       return {
         channel: 'linkedin_note', step, title: 'Touch 1: LinkedIn connection note', subject: null, limit: NOTE_LIMIT,
-        body: `${ctx.firstName}, I run an AI practice in San Diego for credit unions, clinics and law firms. Your firm advises them on ${w.advises}. Could we compare notes on what clients ask about AI? No pitch. Arka`,
+        body: `${ctx.firstName}, I run an AI implementation practice in San Diego for credit unions, clinics and law firms. Your firm advises the same businesses on ${w.advises}. I would like to compare notes on what clients are asking you about AI. No pitch. Arka`,
       };
     case 2:
       return {
