@@ -10,8 +10,8 @@ import {
   type Account as A, type AccountStatus, type Touch, type TouchChannel,
 } from '../lib/accounts';
 import {
-  PARTNER_PERSONAS, cuDraft, firstName, linkedinSearch, mailto, partnerDraft,
-  type Audience, type Draft, type PartnerPersona,
+  PARTNER_PERSONAS, cuDraft, firstName, guessAudience, linkedinSearch, mailto, partnerDraft,
+  type Audience, type Context, type Draft, type PartnerPersona,
 } from '../lib/outreach';
 import { ago } from './Accounts';
 
@@ -95,6 +95,7 @@ function Detail({ a, people, touches }: { a: A; people: P[]; touches: Touch[] })
               {people.map((p) => (
                 <Person
                   key={p.id}
+                  a={a}
                   p={p}
                   onCompose={(step) => { setLogFor(null); setCompose({ p, step }); }}
                   onLog={() => { setCompose(null); setLogFor(p); }}
@@ -198,12 +199,32 @@ function OpeningLine({ a }: { a: A }) {
   );
 }
 
-function Person({ p, onCompose, onLog }: { p: P; onCompose: (step: Step) => void; onLog: () => void }) {
+function Person({ a, p, onCompose, onLog }: { a: A; p: P; onCompose: (step: Step) => void; onLog: () => void }) {
   const update = useUpdateProspect();
+  const addTouch = useAddTouch(a.id);
+  const [opened, setOpened] = useState<{ copied: boolean } | null>(null);
   const next = Math.min((p.sequence_step ?? 0) + 1, 4) as Step;
   const done = (p.sequence_step ?? 0) >= 4;
   const closed = p.stage === 'won' || p.stage === 'lost';
   const overdue = isOverdue(p.next_step_due);
+
+  // Touch 1 straight from the row: copy the note, open LinkedIn, then log it. Credit unions
+  // only; a partner note depends on the firm type, which is picked in the composer. A note
+  // that is over the limit or still has the placeholder goes through the composer instead.
+  const note = next === 1 && !closed && a.kind !== 'partner' ? cuDraft(1, contextFor(a, p), guessAudience(p.title)) : null;
+  const quickNote = note && a.opening_line?.trim() && note.body.length <= (note.limit ?? Infinity) ? note : null;
+
+  async function openNote() {
+    if (!quickNote) return;
+    const copied = await copyAndOpen(quickNote.body, p.linkedin_url || linkedinSearch(p.name, a.name));
+    setOpened({ copied });
+  }
+
+  function markNoteSent() {
+    if (!quickNote) return;
+    addTouch.mutate({ prospect_id: p.id, channel: 'linkedin_note', direction: 'out', step: 1, body: quickNote.body });
+  }
+
   return (
     <li className="grid gap-3 py-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center">
       <div className="min-w-0">
@@ -236,13 +257,34 @@ function Person({ p, onCompose, onLog }: { p: P; onCompose: (step: Step) => void
         )}
       </div>
       <div className="flex flex-wrap gap-2 md:justify-end">
+        {quickNote && !opened && (
+          <button
+            type="button"
+            className="btn-primary px-3 py-1.5"
+            onClick={openNote}
+            title={`Copies the ${quickNote.body.length}-character note and opens ${p.linkedin_url ? 'their profile' : 'a LinkedIn search for them'}`}
+          >
+            Copy note, open LinkedIn
+          </button>
+        )}
+        {quickNote && opened && (
+          <button type="button" className="btn-primary px-3 py-1.5" onClick={markNoteSent} disabled={addTouch.isPending}>
+            Mark note sent
+          </button>
+        )}
         {!done && !closed && (
-          <button type="button" className="btn-primary px-3 py-1.5" onClick={() => onCompose(next)}>
-            Compose touch {next}
+          <button type="button" className={`${quickNote ? 'btn-secondary' : 'btn-primary'} px-3 py-1.5`} onClick={() => onCompose(next)}>
+            {quickNote ? 'Edit note' : `Compose touch ${next}`}
           </button>
         )}
         <button type="button" className="btn-secondary px-3 py-1.5" onClick={onLog}>Log reply or call</button>
       </div>
+      {quickNote && opened && (
+        <p className="text-xs text-ink-muted md:col-span-3 md:text-right">
+          {opened.copied ? 'Note copied.' : 'The browser blocked the copy; use Edit note to copy it.'} On LinkedIn: Connect (or More → Connect) → Add a note → paste → Send. Then mark it sent here.
+          {addTouch.error && <span className="text-brass-deep"> {addTouch.error.message}</span>}
+        </p>
+      )}
     </li>
   );
 }
@@ -301,16 +343,23 @@ function AddPerson({ a }: { a: A }) {
 
 // ── Composer ────────────────────────────────────────────────────────────────
 
-const guessAudience = (title: string | null): Audience =>
-  /risk|compliance|audit|bsa/i.test(title ?? '') ? 'risk'
-  : /information|technology|digital|cio|cto|systems/i.test(title ?? '') ? 'tech'
-  : 'exec';
-
 // Decided 2026-10-27: $7,500 for the first two credit-union Roadmaps (list $15,000). The field
 // stays editable, and a value typed once is remembered in this browser.
 const FOUNDING_RATE = '$7,500';
 function readRate(): string {
   try { return localStorage.getItem('tw.foundingRate') || FOUNDING_RATE; } catch { return FOUNDING_RATE; }
+}
+
+const contextFor = (a: A, p: P, rate = FOUNDING_RATE): Context =>
+  ({ firstName: firstName(p.name), orgName: a.name, specificLine: a.opening_line, sector: a.sector, foundingRate: rate });
+
+// Copies the note, then opens LinkedIn in a new tab. The copy has to finish first: once the new
+// tab has focus, this page can no longer write to the clipboard. Resolves false if it was blocked.
+async function copyAndOpen(text: string, href: string): Promise<boolean> {
+  let copied = true;
+  try { await navigator.clipboard.writeText(text); } catch { copied = false; }
+  window.open(href, '_blank', 'noreferrer');
+  return copied;
 }
 
 function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Step; onClose: () => void }) {
@@ -324,9 +373,9 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
   const [copied, setCopied] = useState(false);
 
   const draft: Draft = useMemo(() => {
-    const ctx = { firstName: firstName(p.name), orgName: a.name, specificLine: a.opening_line, sector: a.sector, foundingRate: rate };
+    const ctx = contextFor(a, p, rate);
     return a.kind === 'partner' ? partnerDraft(step, ctx, persona) : cuDraft(step, ctx, audience);
-  }, [a, p.name, step, audience, persona, rate]);
+  }, [a, p, step, audience, persona, rate]);
 
   const [subject, setSubject] = useState(draft.subject ?? '');
   const [body, setBody] = useState(draft.body);
@@ -346,11 +395,16 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
     if (next !== (p.email ?? null)) updateProspect.mutate({ id: p.id, patch: { email: next } });
   }
 
+  function flashCopied(ok: boolean) {
+    if (!ok) return;   // clipboard blocked; the textarea is selectable
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(body);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      flashCopied(true);
     } catch { /* clipboard blocked; the textarea is selectable */ }
   }
 
@@ -440,9 +494,9 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
             Open in Mail
           </a>
         ) : (
-          <a className="btn-secondary" href={linkedinHref} target="_blank" rel="noreferrer">
-            {p.linkedin_url ? 'Open their LinkedIn' : 'Find them on LinkedIn'}
-          </a>
+          <button type="button" className="btn-secondary" onClick={() => copyAndOpen(body, linkedinHref).then(flashCopied)}>
+            {p.linkedin_url ? 'Copy note, open their LinkedIn' : 'Copy note, find them on LinkedIn'}
+          </button>
         )}
         <button type="button" className="btn-primary" onClick={markSent} disabled={addTouch.isPending || over}>
           Mark as sent
