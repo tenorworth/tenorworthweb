@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { useAddTouch, type Account } from '../lib/accounts';
+import { copyAndOpen, linkedinSearch, type Draft } from '../lib/outreach';
+import type { Prospect } from '../lib/pipeline';
+
+// Touch 1 in two clicks: copy the note and open their LinkedIn, then log it once it has gone
+// out. Rendered inside a flex-wrap row; the hint takes order-last so it wraps under the row's
+// other buttons.
+export function NoteButtons({ a, p, note }: { a: Account; p: Prospect; note: Draft }) {
+  const addTouch = useAddTouch(a.id);
+  const [opened, setOpened] = useState<{ copied: boolean } | null>(null);
+
+  async function open() {
+    const copied = await copyAndOpen(note.body, p.linkedin_url || linkedinSearch(p.name, a.name));
+    setOpened({ copied });
+  }
+
+  function markSent() {
+    addTouch.mutate({ prospect_id: p.id, channel: 'linkedin_note', direction: 'out', step: 1, body: note.body });
+  }
+
+  return (
+    <>
+      {opened ? (
+        <button type="button" className="btn-primary px-3 py-1.5" onClick={markSent} disabled={addTouch.isPending}>
+          Mark note sent
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="btn-primary px-3 py-1.5"
+          onClick={open}
+          title={`Copies the ${note.body.length}-character note and opens ${p.linkedin_url ? 'their profile' : 'a LinkedIn search for them'}`}
+        >
+          Copy note, open LinkedIn
+        </button>
+      )}
+      {opened && (
+        <p className="order-last basis-full text-xs text-ink-muted md:text-right">
+          {opened.copied ? 'Note copied.' : 'The browser blocked the copy; open the note to copy it.'} On LinkedIn: Connect
+          (or More → Connect) → Add a note → paste → Send. Then mark it sent here.
+          {addTouch.error && <span className="text-brass-deep"> {addTouch.error.message}</span>}
+        </p>
+      )}
+    </>
+  );
+}

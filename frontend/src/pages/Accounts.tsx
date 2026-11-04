@@ -1,10 +1,12 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { Fragment, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { SECTORS, daysSince, formatDue, isOverdue, sectorLabel } from '../lib/pipeline';
+import { SECTORS, daysSince, formatDue, isOverdue, sectorLabel, todayYmd } from '../lib/pipeline';
 import {
-  ACCOUNT_STATUSES, KINDS, formatAssets, formatCount, statusLabel, useAccounts, useCreateAccount,
-  type AccountKind, type AccountRow,
+  ACCOUNT_STATUSES, KINDS, formatAssets, formatCount, statusLabel, useAccounts, useCreateAccount, useNotesQueue,
+  type AccountKind, type AccountRow, type QueuedNote,
 } from '../lib/accounts';
+import type { Draft } from '../lib/outreach';
+import { NoteButtons } from '../components/NoteButtons';
 
 type Sort = 'size' | 'due' | 'recent' | 'name';
 
@@ -47,7 +49,7 @@ export default function Accounts() {
 
   const people = shown.reduce((n, a) => n + a.people, 0);
   const untouched = shown.filter((a) => a.status === 'untouched').length;
-  const dueNow = shown.filter((a) => a.nextDue && (isOverdue(a.nextDue) || a.nextDue === today())).length;
+  const dueNow = shown.filter((a) => a.nextDue && (isOverdue(a.nextDue) || a.nextDue === todayYmd())).length;
 
   return (
     <main className="mx-auto max-w-[96rem] px-4 py-8 sm:px-6">
@@ -67,6 +69,8 @@ export default function Accounts() {
       </div>
 
       {adding && <AddAccount onDone={() => setAdding(false)} />}
+
+      <NotesQueue />
 
       <div className="mt-6 flex flex-wrap gap-3">
         <input
@@ -245,9 +249,56 @@ function Stat({ label, value, accent = false }: { label: string; value: string; 
   );
 }
 
-function today(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Everyone whose LinkedIn note is due, so the morning's invitations go out from one list. A
+// contact whose account has no usable opening line yet is named below it, linked to the account.
+function NotesQueue() {
+  const { data } = useNotesQueue();
+  if (!data?.length) return null;
+  const ready = data.filter((q): q is QueuedNote & { note: Draft } => !!q.note);
+  const blocked = data.filter((q) => !q.note);
+  return (
+    <section aria-labelledby="notes-queue" className="mt-6 rounded-lg border border-brass/60 bg-white/60 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="notes-queue" className="text-xl">
+          LinkedIn notes to send <span className="text-base text-ink-muted">{ready.length}</span>
+        </h2>
+        <p className="text-xs text-ink-muted">Due today or earlier, nothing sent yet. Keep to fifteen invitations a day.</p>
+      </div>
+      {ready.length > 0 && (
+        <ul className="mt-3 divide-y divide-cream-line border-y border-cream-line">
+          {ready.map(({ a, p, note }) => (
+            <li key={p.id} className="grid gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] md:items-center md:gap-4">
+              <div className="min-w-0">
+                <Link to={`/accounts/${a.id}`} className="font-medium hover:text-brass-deep">{p.name}</Link>
+                <p className="truncate text-xs text-ink-muted" title={p.title ?? undefined}>{[p.title, a.name].filter(Boolean).join(' · ')}</p>
+                {p.next_step_due && (
+                  <p className={`text-xs ${isOverdue(p.next_step_due) ? 'font-medium text-brass-deep' : 'text-ink-muted'}`}>
+                    {isOverdue(p.next_step_due) ? 'Overdue · ' : 'Due · '}{formatDue(p.next_step_due)}
+                  </p>
+                )}
+              </div>
+              <p className="line-clamp-2 text-xs text-ink-muted" title={note.body}>{note.body}</p>
+              <div className="flex flex-wrap gap-2 md:justify-end">
+                <NoteButtons a={a} p={p} note={note} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {blocked.length > 0 && (
+        <p className="mt-3 text-xs text-ink-muted">
+          Also due, but the account's opening line is missing or too long for the note:{' '}
+          {blocked.map(({ a, p }, i) => (
+            <Fragment key={p.id}>
+              {i > 0 && ', '}
+              <Link to={`/accounts/${a.id}`} className="text-brass-deep underline-offset-2 hover:underline">{p.name}</Link> ({a.name})
+            </Fragment>
+          ))}
+          .
+        </p>
+      )}
+    </section>
+  );
 }
 
 export function ago(iso: string): string {

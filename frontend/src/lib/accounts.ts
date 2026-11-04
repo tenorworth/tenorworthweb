@@ -4,6 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import type { Prospect, ProspectInput, Stage } from './pipeline';
+import { firstNote, noteDue, type Draft } from './outreach';
 
 export type AccountKind = 'buyer' | 'partner';
 export type AccountStatus = 'untouched' | 'working' | 'replied' | 'meeting' | 'client' | 'paused' | 'lost';
@@ -123,6 +124,38 @@ function fail(error: { message: string; code?: string } | null): void {
 type PersonSummary = Pick<Prospect, 'id' | 'account_id' | 'stage' | 'next_step_due' | 'last_touch_at' | 'sequence_step'>;
 
 const OPEN: Stage[] = ['new', 'contacted', 'call_booked', 'discovery', 'proposal'];
+
+// The "LinkedIn notes to send" list on /accounts: every credit-union contact whose touch 1 is
+// due, with the note (null when the account has no usable opening line yet). Keyed under
+// 'accounts' so logging a touch or saving an opening line refreshes it.
+export interface QueuedNote { a: Account; p: Prospect; note: Draft | null }
+
+export function useNotesQueue() {
+  return useQuery({
+    queryKey: ['accounts', 'notes-queue'],
+    queryFn: async () => {
+      const [accounts, people] = await Promise.all([
+        db().from('accounts').select('*').eq('kind', 'buyer'),
+        db().from('prospects').select('*').not('account_id', 'is', null),
+      ]);
+      fail(accounts.error);
+      fail(people.error);
+      const byAccount = new Map<string, Prospect[]>();
+      for (const p of people.data as Prospect[]) {
+        const list = byAccount.get(p.account_id!) ?? [];
+        list.push(p);
+        byAccount.set(p.account_id!, list);
+      }
+      const queue: QueuedNote[] = [];
+      for (const a of accounts.data as Account[]) {
+        const ps = byAccount.get(a.id) ?? [];
+        for (const p of ps) if (noteDue(p, ps)) queue.push({ a, p, note: firstNote(a, p) });
+      }
+      return queue.sort((x, y) =>
+        (x.a.tier ?? 9) - (y.a.tier ?? 9) || (y.a.assets_usd ?? 0) - (x.a.assets_usd ?? 0) || x.p.name.localeCompare(y.p.name));
+    },
+  });
+}
 
 export function useAccounts() {
   return useQuery({

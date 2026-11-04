@@ -388,6 +388,12 @@ export function isOverdue(ymd: string | null): boolean {
   return localDate(ymd) < today;
 }
 
+// Today as YYYY-MM-DD in local time, to compare with next_step_due.
+export function todayYmd(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function daysSince(iso: string): number {
   return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
 }

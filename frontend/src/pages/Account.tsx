@@ -10,9 +10,10 @@ import {
   type Account as A, type AccountStatus, type Touch, type TouchChannel,
 } from '../lib/accounts';
 import {
-  PARTNER_PERSONAS, cuDraft, firstName, guessAudience, linkedinSearch, mailto, partnerDraft,
-  type Audience, type Context, type Draft, type PartnerPersona,
+  PARTNER_PERSONAS, copyAndOpen, cuDraft, firstName, firstNote, guessAudience, linkedinSearch, mailto, noteDue,
+  partnerDraft, type Audience, type Context, type Draft, type PartnerPersona,
 } from '../lib/outreach';
+import { NoteButtons } from '../components/NoteButtons';
 import { ago } from './Accounts';
 
 type Step = 1 | 2 | 3 | 4;
@@ -97,6 +98,7 @@ function Detail({ a, people, touches }: { a: A; people: P[]; touches: Touch[] })
                   key={p.id}
                   a={a}
                   p={p}
+                  people={people}
                   onCompose={(step) => { setLogFor(null); setCompose({ p, step }); }}
                   onLog={() => { setCompose(null); setLogFor(p); }}
                 />
@@ -199,31 +201,14 @@ function OpeningLine({ a }: { a: A }) {
   );
 }
 
-function Person({ a, p, onCompose, onLog }: { a: A; p: P; onCompose: (step: Step) => void; onLog: () => void }) {
+function Person({ a, p, people, onCompose, onLog }: { a: A; p: P; people: P[]; onCompose: (step: Step) => void; onLog: () => void }) {
   const update = useUpdateProspect();
-  const addTouch = useAddTouch(a.id);
-  const [opened, setOpened] = useState<{ copied: boolean } | null>(null);
   const next = Math.min((p.sequence_step ?? 0) + 1, 4) as Step;
   const done = (p.sequence_step ?? 0) >= 4;
   const closed = p.stage === 'won' || p.stage === 'lost';
   const overdue = isOverdue(p.next_step_due);
-
-  // Touch 1 straight from the row: copy the note, open LinkedIn, then log it. Credit unions
-  // only; a partner note depends on the firm type, which is picked in the composer. A note
-  // that is over the limit or still has the placeholder goes through the composer instead.
-  const note = next === 1 && !closed && a.kind !== 'partner' ? cuDraft(1, contextFor(a, p), guessAudience(p.title)) : null;
-  const quickNote = note && a.opening_line?.trim() && note.body.length <= (note.limit ?? Infinity) ? note : null;
-
-  async function openNote() {
-    if (!quickNote) return;
-    const copied = await copyAndOpen(quickNote.body, p.linkedin_url || linkedinSearch(p.name, a.name));
-    setOpened({ copied });
-  }
-
-  function markNoteSent() {
-    if (!quickNote) return;
-    addTouch.mutate({ prospect_id: p.id, channel: 'linkedin_note', direction: 'out', step: 1, body: quickNote.body });
-  }
+  // Touch 1 straight from the row when it is due and the note fits; otherwise the composer.
+  const note = noteDue(p, people) ? firstNote(a, p) : null;
 
   return (
     <li className="grid gap-3 py-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] md:items-center">
@@ -257,34 +242,14 @@ function Person({ a, p, onCompose, onLog }: { a: A; p: P; onCompose: (step: Step
         )}
       </div>
       <div className="flex flex-wrap gap-2 md:justify-end">
-        {quickNote && !opened && (
-          <button
-            type="button"
-            className="btn-primary px-3 py-1.5"
-            onClick={openNote}
-            title={`Copies the ${quickNote.body.length}-character note and opens ${p.linkedin_url ? 'their profile' : 'a LinkedIn search for them'}`}
-          >
-            Copy note, open LinkedIn
-          </button>
-        )}
-        {quickNote && opened && (
-          <button type="button" className="btn-primary px-3 py-1.5" onClick={markNoteSent} disabled={addTouch.isPending}>
-            Mark note sent
-          </button>
-        )}
+        {note && <NoteButtons a={a} p={p} note={note} />}
         {!done && !closed && (
-          <button type="button" className={`${quickNote ? 'btn-secondary' : 'btn-primary'} px-3 py-1.5`} onClick={() => onCompose(next)}>
-            {quickNote ? 'Edit note' : `Compose touch ${next}`}
+          <button type="button" className={`${note ? 'btn-secondary' : 'btn-primary'} px-3 py-1.5`} onClick={() => onCompose(next)}>
+            {note ? 'Edit note' : `Compose touch ${next}`}
           </button>
         )}
         <button type="button" className="btn-secondary px-3 py-1.5" onClick={onLog}>Log reply or call</button>
       </div>
-      {quickNote && opened && (
-        <p className="text-xs text-ink-muted md:col-span-3 md:text-right">
-          {opened.copied ? 'Note copied.' : 'The browser blocked the copy; use Edit note to copy it.'} On LinkedIn: Connect (or More → Connect) → Add a note → paste → Send. Then mark it sent here.
-          {addTouch.error && <span className="text-brass-deep"> {addTouch.error.message}</span>}
-        </p>
-      )}
     </li>
   );
 }
@@ -352,15 +317,6 @@ function readRate(): string {
 
 const contextFor = (a: A, p: P, rate = FOUNDING_RATE): Context =>
   ({ firstName: firstName(p.name), orgName: a.name, specificLine: a.opening_line, sector: a.sector, foundingRate: rate });
-
-// Copies the note, then opens LinkedIn in a new tab. The copy has to finish first: once the new
-// tab has focus, this page can no longer write to the clipboard. Resolves false if it was blocked.
-async function copyAndOpen(text: string, href: string): Promise<boolean> {
-  let copied = true;
-  try { await navigator.clipboard.writeText(text); } catch { copied = false; }
-  window.open(href, '_blank', 'noreferrer');
-  return copied;
-}
 
 function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Step; onClose: () => void }) {
   const addTouch = useAddTouch(a.id);

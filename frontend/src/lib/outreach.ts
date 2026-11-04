@@ -6,7 +6,8 @@
 // supplies it; when it is empty the template leaves a visible placeholder so a generic note
 // cannot be sent by accident.
 
-import type { TouchChannel } from './accounts';
+import type { Account, TouchChannel } from './accounts';
+import { daysSince, todayYmd, type Prospect } from './pipeline';
 
 export type Audience = 'exec' | 'risk' | 'tech';
 export type PartnerPersona = 'msp' | 'cpa' | 'compliance' | 'cfo' | 'cuso';
@@ -215,7 +216,41 @@ Arka`,
   }
 }
 
+// ── Touch 1 queue ───────────────────────────────────────────────────────────
+
+// Whether a contact's LinkedIn note is due: nothing sent yet, not on hold, due today or earlier.
+// A second recipient waits until someone else at the account had touch 1 two or more days ago.
+export function noteDue(p: Prospect, accountPeople: Prospect[]): boolean {
+  if ((p.sequence_step ?? 0) > 0 || p.stage === 'won' || p.stage === 'lost') return false;
+  if (!p.next_step || /^hold/i.test(p.next_step)) return false;
+  if (!p.next_step_due || p.next_step_due > todayYmd()) return false;
+  if (/second recipient/i.test(p.next_step)) {
+    return accountPeople.some((q) =>
+      q.id !== p.id && (q.sequence_step ?? 0) >= 1 && !!q.last_touch_at && daysSince(q.last_touch_at) >= 2);
+  }
+  return true;
+}
+
+// The touch 1 note for a credit-union contact, or null when it cannot go out as written: no
+// opening line on the account yet, or the filled note is over NOTE_LIMIT. Partner notes depend
+// on the firm type, which is picked in the composer, so partners always go through it.
+export function firstNote(a: Account, p: Prospect): Draft | null {
+  if (a.kind !== 'buyer' || !a.opening_line?.trim()) return null;
+  const ctx = { firstName: firstName(p.name), orgName: a.name, specificLine: a.opening_line, sector: a.sector, foundingRate: '' };
+  const draft = cuDraft(1, ctx, guessAudience(p.title));
+  return draft.body.length <= NOTE_LIMIT ? draft : null;
+}
+
 // ── Links ───────────────────────────────────────────────────────────────────
+
+// Copies the note, then opens LinkedIn in a new tab. The copy has to finish first: once the new
+// tab has focus, the page can no longer write to the clipboard. Resolves false if it was blocked.
+export async function copyAndOpen(text: string, href: string): Promise<boolean> {
+  let copied = true;
+  try { await navigator.clipboard.writeText(text); } catch { copied = false; }
+  window.open(href, '_blank', 'noreferrer');
+  return copied;
+}
 
 export function mailto(to: string | null, subject: string | null, body: string): string {
   const params = new URLSearchParams();
