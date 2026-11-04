@@ -79,7 +79,7 @@ export interface Prospect {
   next_step_due: string | null;
   lost_reason: string | null;
   account_id: string | null;      // the organisation on /accounts; filled by company name
-  sequence_step: number;          // highest outbound touch logged (0 = none)
+  sequence_step: number;          // highest outbound touch logged (0 = none); 1 also when LinkedIn blocked the note
   last_touch_at: string | null;
   photo_url: string | null;          // headshot, hotlinked from where it was found
   photo_source: string | null;       // page it came from, or 'gravatar'; null if pasted

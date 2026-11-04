@@ -3,7 +3,7 @@
 // supabase/migrations/20261026120000_accounts_touches.sql.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
-import type { Prospect, ProspectInput, Stage } from './pipeline';
+import { todayYmd, type Prospect, type ProspectInput, type Stage } from './pipeline';
 import { firstNote, noteDue, type Draft } from './outreach';
 
 export type AccountKind = 'buyer' | 'partner';
@@ -299,6 +299,29 @@ export function useAddTouch(accountId: string) {
       qc.invalidateQueries({ queryKey: ['prospects'] });
       qc.invalidateQueries({ queryKey: ['prospect', input.prospect_id] });
       qc.invalidateQueries({ queryKey: ['activity', input.prospect_id] });
+    },
+  });
+}
+
+// Some profiles make LinkedIn ask for the person's email before it sends an invitation, so the
+// note cannot go out. Skip to touch 2, the first email (or an InMail), due today. No touch is
+// logged because nothing was sent; sequence_step 1 takes them off the notes list and points
+// the composer at touch 2.
+export function useSkipNote(accountId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (p: Prospect) => {
+      const next_step = `Touch 2: email or InMail. LinkedIn wants their email to connect, so no note went out${p.email ? '' : '; find their address first'}`;
+      const { error } = await db().from('prospects')
+        .update({ sequence_step: 1, next_step, next_step_due: todayYmd() })
+        .eq('id', p.id);
+      fail(error);
+    },
+    onSuccess: (_data, p) => {
+      qc.invalidateQueries({ queryKey: ['account', accountId] });
+      qc.invalidateQueries({ queryKey: ['accounts'] });
+      qc.invalidateQueries({ queryKey: ['prospects'] });
+      qc.invalidateQueries({ queryKey: ['prospect', p.id] });
     },
   });
 }
