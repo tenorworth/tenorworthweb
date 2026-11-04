@@ -278,9 +278,7 @@ function NotesQueue() {
                 )}
               </div>
               <p className="line-clamp-2 text-xs text-ink-muted" title={note.body}>{note.body}</p>
-              <div className="flex flex-wrap gap-2 md:justify-end">
-                <NoteButtons a={a} p={p} note={note} />
-              </div>
+              <NoteButtons a={a} p={p} note={note} />
             </li>
           ))}
         </ul>

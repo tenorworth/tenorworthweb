@@ -241,15 +241,19 @@ function Person({ a, p, people, onCompose, onLog }: { a: A; p: P; people: P[]; o
           </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-2 md:justify-end">
-        {note && <NoteButtons a={a} p={p} note={note} />}
-        {!done && !closed && (
-          <button type="button" className={`${note ? 'btn-secondary' : 'btn-primary'} px-3 py-1.5`} onClick={() => onCompose(next)}>
-            {note ? 'Edit note' : `Compose touch ${next}`}
-          </button>
-        )}
-        <button type="button" className="btn-secondary px-3 py-1.5" onClick={onLog}>Log reply or call</button>
-      </div>
+      {note ? (
+        <NoteButtons a={a} p={p} note={note}>
+          <button type="button" className="btn-secondary px-3 py-1.5" onClick={() => onCompose(next)}>Edit note</button>
+          <button type="button" className="btn-secondary px-3 py-1.5" onClick={onLog}>Log reply or call</button>
+        </NoteButtons>
+      ) : (
+        <div className="flex flex-wrap gap-2 md:justify-end">
+          {!done && !closed && (
+            <button type="button" className="btn-primary px-3 py-1.5" onClick={() => onCompose(next)}>Compose touch {next}</button>
+          )}
+          <button type="button" className="btn-secondary px-3 py-1.5" onClick={onLog}>Log reply or call</button>
+        </div>
+      )}
     </li>
   );
 }
