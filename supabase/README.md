@@ -181,9 +181,10 @@ never searched, three at a time. A link can also be pasted on the prospect page.
 Deploy with `supabase functions deploy prospect-photo`; JWT verification is off
 in `config.toml` because the function checks the caller's admin role itself.
 
-Only a signed-in user whose `app_metadata.role` is `admin` can read any of
-it, enforced by RLS. Admins can read `leads` and `bookings` but never write
-them; those stay service-role only.
+A signed-in user whose `app_metadata.role` is `admin` can read all of it,
+enforced by RLS. Admins can read `leads` and `bookings` but never write
+them; those stay service-role only. A partner (below) reads only what belongs
+to the prospects they hold.
 
 One-time setup, in this order:
 
@@ -205,6 +206,119 @@ One-time setup, in this order:
    The role lives in the session token, so sign out and back in after
    changing it.
 5. Sign in at https://app.tenorworth.com/login.
+
+Anyone signed in can replace their password at `/password` (the email address
+in the header links to it), so the first password set in the dashboard is
+temporary.
+
+### Partners: a second kind of user
+
+`migrations/20261130081946_partners.sql` lets someone outside Tenorworth sign
+in to the same app and keep a pipeline of their own. A partner sees, adds and
+edits the prospects they hold, and nothing else: no accounts, touches or field
+calendar, and nobody else's people. An admin still sees everything, with a
+"Held by" filter on the board and a "Held by" picker on each prospect.
+
+- `partners`: one row per partner, linked to their sign-in by `user_id`. The
+  row is what grants access, not a token claim, so switching `active` off takes
+  effect on the next request. Only admins can write the table.
+- `prospects.owner_id`: the partner who holds the prospect; null is
+  Tenorworth's own. A trigger sets it, and the created date, on anything a
+  partner adds, and keeps a partner from changing either afterwards. Adding a
+  contact is therefore also the dated record of the introduction.
+- Emails stay unique across everyone. A partner adding an address that is
+  already in the pipeline is told so, without seeing the record. That is how
+  an overlap with an existing prospect comes to light.
+- A website lead whose source is `partner_<slug>`
+  (`https://tenorworth.com/book?source=partner_<slug>`) creates a prospect
+  already held by that partner. A prospect that exists keeps whoever holds it.
+- Notes on a partner's prospect are shared: the partner reads an admin's notes
+  there and the admin reads theirs. A partner deletes only their own notes and
+  cannot delete a prospect; a dead end is marked lost.
+- The photo search stays admin-only. **Find photos** covers partners' prospects
+  when an admin runs it; a partner can paste a link.
+
+`migrations/20261130082006_partner_introductions.sql` adds Tenorworth's answer
+to each introduction, as the Client Partner offer promises it:
+
+- `intro_status` on a partner's prospect is `pending` until an admin answers
+  `confirmed` or `declined` on the prospect page; `intro_decided_at` is dated
+  by the database and `intro_note` is the reason the partner reads. Taking an
+  answer back returns it to pending and clears both. Tenorworth's own
+  prospects carry none of the three.
+- Anything a partner adds, and any lead through a partner's booking link,
+  starts pending. An admin handing a prospect to a partner with the "Held by"
+  picker has confirmed it by doing so.
+- The app works out the rest from `created_at`, the registration date: the
+  answer is due five business days later (public holidays not counted out),
+  listed for admins under **Introductions to answer** on `/pipeline`, and a
+  confirmed introduction is protected for six months from registration and
+  while the prospect is at Proposal sent. Both numbers live in
+  `frontend/src/lib/pipeline.ts`.
+- A partner moves a prospect only between New, Contacted, Call booked and
+  Lost. Discovery, Proposal sent and Won are Tenorworth's, because a proposal
+  extends the protection and a win starts an account. The trigger refuses
+  anything else.
+- A partner's `/pipeline` shows their booking link with a Copy button.
+
+Adding a partner:
+
+1. **Authentication → Users → Add user → Create new user**, "Auto confirm" on,
+   with a temporary password. Do not give them a role in `app_metadata`.
+2. SQL editor, with their sign-in email, display name and a short tag:
+
+   ```sql
+   insert into public.partners (user_id, name, slug)
+   select id, 'Partner Name', 'partnername' from auth.users where email = 'partner@example.com';
+   ```
+
+3. Send them the sign-in address and the temporary password by separate
+   channels, and ask them to change it at `/password` on first sign-in.
+
+Ending a partner's access: `update public.partners set active = false where
+slug = '…';`. Their prospects keep `owner_id`, so the record of who introduced
+whom survives; hand them on with the picker on each prospect. A partner who
+holds prospects cannot be deleted, only switched off. Switching a partner off
+also stops new shares for them (below); shares already earned stay on their
+statement.
+
+## Projects and statements (app.tenorworth.com/projects, /statements)
+
+`migrations/20261130082052_projects_statements.sql` covers what happens after
+a prospect signs: the project board a partner reads to answer a client's simple
+question, and the statement of their share of each client payment.
+
+- `engagements`: one per signed piece of work (Roadmap, Pilot, Rollout,
+  retainer) for a prospect. Start one from the prospect page ("Start
+  engagement…"); the prospect moves to Won, and the partner who holds them
+  becomes the point of contact (`partner_id`) if their introduction was
+  confirmed. It opens with the usual steps for its kind, dated from the start
+  (`TEMPLATES` in `frontend/src/lib/projects.ts`). "Where it stands" is a
+  dated sentence or two the partner may repeat to the client.
+- `engagement_steps`: who owes what, by when. Client-owned steps are what the
+  work is waiting on, which the partner chases.
+- `engagement_updates`: notes, shared between Tenorworth and the partner who
+  looks after the client. Each deletes only their own.
+- `invoices`: entered by hand on the project page; the books stay where they
+  are. Marking one paid creates the partner's share.
+- `partner_shares`: one per paid invoice on a partner's engagement, at their
+  `partners.share_pct` (10 by default), due fifteen days after the client paid.
+  "Paid out today" on `/statements` or the project page records the payout. A
+  change to the invoice follows through to a share not yet paid out; an invoice
+  marked unpaid again drops it. A share already paid out keeps its invoice from
+  being deleted.
+
+The handover and exit terms are not automated. When an account changes hands,
+change the point of contact on the project page: payments from then on are
+shared with the new contact. Where the agreement says otherwise (a tail after
+a no-fault handover, nothing after a partner quits), edit the share with
+**Adjust** and say why. A share with a note is never recalculated, and the
+partner reads the note on their statement.
+
+A partner sees the engagements they look after, and those they still earn on
+after a handover (read-only), with their steps, notes and invoices, and their
+own shares. They change nothing but their own notes. An admin sees and edits
+everything.
 
 ## Accounts and touches (app.tenorworth.com/accounts)
 

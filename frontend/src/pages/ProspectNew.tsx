@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ProspectForm from '../components/ProspectForm';
-import { STAGES, useCreateProspect, type Stage } from '../lib/pipeline';
+import { useViewer } from '../lib/auth';
+import { PARTNER_STAGES, STAGES, useCreateProspect, type Stage } from '../lib/pipeline';
 
 // For people met off the website: LinkedIn, events, referrals.
 export default function ProspectNew() {
   const create = useCreateProspect();
   const navigate = useNavigate();
+  const partner = useViewer().role === 'partner';
   const [stage, setStage] = useState<Stage>('new');
   const [note, setNote] = useState('');
 
@@ -15,7 +17,9 @@ export default function ProspectNew() {
       <Link to="/pipeline" className="text-sm text-ink-muted hover:text-brass-deep">← Pipeline</Link>
       <h1 className="mt-4 text-3xl">Add prospect</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Website enquiries are added on their own. Use this for everyone else.
+        {partner
+          ? 'Adding someone registers the introduction to you from today. A name is enough to start; add an email when you have one, so a call they book lands on this record.'
+          : 'Website enquiries are added on their own. Use this for everyone else.'}
       </p>
 
       <div className="mt-8">
@@ -35,7 +39,7 @@ export default function ProspectNew() {
             <div>
               <label className="label" htmlFor="stage">Stage</label>
               <select id="stage" className="field" value={stage} onChange={(e) => setStage(e.target.value as Stage)}>
-                {STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                {STAGES.filter((s) => !partner || PARTNER_STAGES.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
               </select>
             </div>
             <div>

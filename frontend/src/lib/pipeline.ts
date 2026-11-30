@@ -1,5 +1,7 @@
 // Prospect pipeline: types, labels and the Supabase queries behind /pipeline.
-// Schema and access rules: supabase/migrations/20261007000000_pipeline.sql.
+// Schema and access rules: supabase/migrations/20261007000000_pipeline.sql,
+// 20261130081946_partners.sql for who sees which prospects, and
+// 20261130082006_partner_introductions.sql for Tenorworth's answer to a partner's introduction.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
@@ -17,6 +19,13 @@ export const STAGES = [
 export type Stage = (typeof STAGES)[number]['id'];
 export const OPEN_STAGES: Stage[] = ['new', 'contacted', 'call_booked', 'discovery', 'proposal'];
 export const stageLabel = (s: Stage) => STAGES.find((x) => x.id === s)?.label ?? s;
+
+// A partner moves a prospect only between these. Discovery, Proposal sent and Won are Tenorworth's,
+// because a proposal extends an introduction's protection and a win starts an account. The database
+// refuses anything else; this keeps the screens from offering it.
+export const PARTNER_STAGES: Stage[] = ['new', 'contacted', 'call_booked', 'lost'];
+export const partnerCanMove = (from: Stage, to: Stage) => PARTNER_STAGES.includes(from) && PARTNER_STAGES.includes(to);
+export const PARTNER_STAGE_RULE = 'Tenorworth moves a prospect into and out of Discovery, Proposal sent and Won.';
 
 export const OFFERS = [
   { id: 'roadmap', label: 'AI Readiness Roadmap' },
@@ -52,6 +61,7 @@ const SOURCE_LABELS: Record<string, string> = {
 
 export function sourceLabel(source: string | null): string {
   if (!source) return 'Unknown';
+  if (source.startsWith('partner_')) return 'Partner booking link';
   return SOURCE_LABELS[source] ?? `Website · ${source.replace(/_/g, ' ')}`;
 }
 
@@ -78,6 +88,10 @@ export interface Prospect {
   next_step: string | null;
   next_step_due: string | null;
   lost_reason: string | null;
+  owner_id: string | null;        // the partner who holds them; null = Tenorworth. Partners cannot change it
+  intro_status: IntroStatus | null;  // Tenorworth's answer to the partner's introduction; null when owner_id is
+  intro_decided_at: string | null;   // when it answered, dated by the database
+  intro_note: string | null;         // its reason, which the partner reads
   account_id: string | null;      // the organisation on /accounts; filled by company name
   sequence_step: number;          // highest outbound touch logged (0 = none); 1 also when LinkedIn blocked the note
   last_touch_at: string | null;
@@ -88,7 +102,9 @@ export interface Prospect {
   updated_at: string;
 }
 
-export type ProspectInput = Partial<Omit<Prospect, 'id' | 'created_at' | 'updated_at' | 'stage_changed_at'>>;
+export type ProspectInput = Partial<Omit<Prospect, 'id' | 'created_at' | 'updated_at' | 'stage_changed_at' | 'intro_decided_at'>>;
+
+export type IntroStatus = 'pending' | 'confirmed' | 'declined';
 
 export interface Lead {
   id: string;
@@ -128,7 +144,10 @@ function db() {
 
 function fail(error: { message: string; code?: string } | null): void {
   if (!error) return;
-  if (error.code === '23505') throw new Error('A prospect with that email already exists.');
+  // One prospect per email across everyone, so this can be a person the viewer cannot see.
+  if (error.code === '23505') {
+    throw new Error('That email is already in the pipeline. If you cannot find them, they are held by Tenorworth or another partner. Write to Tenorworth if you think they should be yours.');
+  }
   throw new Error(error.message);
 }
 
@@ -372,6 +391,9 @@ export const formatUsd = (n: number) => usd.format(n);
 export const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
 
+export const formatDate = (d: string | Date) =>
+  new Date(d).toLocaleDateString('en-US', { dateStyle: 'medium' });
+
 // next_step_due is a plain date; parse it as local midnight, not UTC.
 const localDate = (ymd: string) => {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -380,6 +402,9 @@ const localDate = (ymd: string) => {
 
 export const formatDue = (ymd: string) =>
   localDate(ymd).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+/** A plain date (YYYY-MM-DD) with its year, read as a local date. */
+export const formatDay = (ymd: string) => localDate(ymd).toLocaleDateString('en-US', { dateStyle: 'medium' });
 
 export function isOverdue(ymd: string | null): boolean {
   if (!ymd) return false;
@@ -396,4 +421,52 @@ export function todayYmd(): string {
 
 export function daysSince(iso: string): number {
   return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
+}
+
+// ── Introductions ───────────────────────────────────────────────────────────
+// The Client Partner offer: Tenorworth answers an introduction within five business days of its
+// registration, and a confirmed one is protected for six months from that day, and for as long as
+// a proposal is out. Registration is the prospect's created_at, which a partner cannot change.
+// Public holidays are not counted out.
+
+export const CONFIRM_BUSINESS_DAYS = 5;
+export const PROTECTION_MONTHS = 6;
+
+/** The day Tenorworth's answer is due. */
+export function answerDue(registered: string): Date {
+  const d = new Date(registered);
+  for (let left = CONFIRM_BUSINESS_DAYS; left > 0;) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) left--;
+  }
+  return d;
+}
+
+/** The last day of the six months; a 31st with no match falls back to the month's end. */
+export function protectedUntil(registered: string): Date {
+  const from = new Date(registered);
+  const d = new Date(from);
+  d.setMonth(d.getMonth() + PROTECTION_MONTHS);
+  if (d.getDate() !== from.getDate()) d.setDate(0);
+  return d;
+}
+
+/** Where the introduction stands, in one line, for the partner and for Tenorworth alike. */
+export function introStanding(p: Prospect): string | null {
+  if (p.intro_status === 'pending') {
+    const due = answerDue(p.created_at);
+    return due < new Date()
+      ? `Waiting for Tenorworth's answer, which was due ${formatDate(due)}`
+      : `Waiting for Tenorworth's answer, due by ${formatDate(due)}`;
+  }
+  if (p.intro_status === 'declined') return `Declined on ${formatDate(p.intro_decided_at!)}`;
+  if (p.intro_status !== 'confirmed') return null;
+
+  const confirmed = `Confirmed on ${formatDate(p.intro_decided_at!)}`;
+  if (p.stage === 'won' || p.stage === 'lost') return confirmed;
+  if (p.stage === 'proposal') return `${confirmed} · protected while the proposal is out`;
+  const until = protectedUntil(p.created_at);
+  return until < new Date()
+    ? `${confirmed} · protection ended ${formatDate(until)}`
+    : `${confirmed} · protected to ${formatDate(until)}`;
 }

@@ -122,6 +122,26 @@ Live on HTTPS since 2026-09-07: tenorworth.com (marketing) and app.tenorworth.co
   `app_metadata.role = 'admin'` (never `user_metadata`). Sector ids in
   `pipeline.ts` mirror `INDUSTRY_IDS` in `industries.ts` — change both together. Setup:
   `supabase/README.md#prospect-pipeline-apptenorworthcompipeline`.
+- **Partners** (second kind of app user): a row in `partners` linked to a sign-in lets someone
+  outside Tenorworth use `/pipeline` for the prospects they hold (`prospects.owner_id`) and nothing
+  else; `/accounts` and `/events` stay admin-only (`AdminOnly` in `Shell.tsx`). Pages read who is
+  looking with `useViewer()` from `src/lib/auth.ts`. A trigger fixes the owner and created date on
+  what a partner adds, so logging a contact is the dated record of an introduction. A lead with
+  source `partner_<slug>` is born held by that partner. Each partner prospect carries Tenorworth's
+  answer (`intro_status` pending → confirmed / declined, dated by the trigger); the five-business-day
+  answer window and six-month protection are computed from `created_at` in `pipeline.ts` and must
+  match the Client Partner offer. Partners move stages only within New / Contacted / Call booked /
+  Lost (`PARTNER_STAGES`, enforced by the same trigger). Any new table or policy must decide what a
+  partner sees; the default is nothing. Partner names stay out of this repo. Setup and offboarding:
+  `supabase/README.md#partners-a-second-kind-of-user`.
+- **Projects and statements** at `app.tenorworth.com/projects` and `/statements` (frontend
+  `src/pages/Projects.tsx`, `Project.tsx`, `Statements.tsx`; queries in `src/lib/projects.ts`):
+  signed `engagements` with steps (who owes what), notes and hand-entered `invoices`; marking an
+  invoice paid creates a `partner_shares` row at the partner's `share_pct`, due 15 days later.
+  Handover and exit terms are applied by hand (**Adjust** with a note; a noted share is never
+  recalculated). Embeds name their foreign key because `partner_shares` links engagements, invoices
+  and partners. Step templates come from the deliverables on `/services`. Schema and rules:
+  `supabase/README.md#projects-and-statements-apptenorworthcomprojects-statements`.
 - **Accounts** at `app.tenorworth.com/accounts` (frontend `src/pages/Accounts.tsx`, `Account.tsx`;
   queries in `src/lib/accounts.ts`, outreach templates in `src/lib/outreach.ts`): one record per
   credit union or partner firm with its people, a composer that fills the touch templates and opens
