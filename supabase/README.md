@@ -339,6 +339,12 @@ pipeline:
   later → close 10 days after that), moves a "new" prospect to "contacted" and the account
   to "working". A reply sets the next step to answering it today and the account to
   "replied". Prospect stage changes carry the account to "meeting" and "client".
+- `migrations/20261207204915_second_recipients_schedule.sql`: when a prospect leaves step 0
+  (a logged touch 1, or "LinkedIn wants their email" in the app), every colleague at the same
+  account still at step 0 whose next step says "second recipient" and who has no due date yet
+  becomes due two days later. Holds and "Optional second recipient" are left alone, and a due
+  date already set is never moved. Security invoker, so a partner's touch schedules nobody the
+  partner cannot see.
 
 Admin-only RLS, like the pipeline. The lists themselves (credit unions from the NCUA call
 reports, partner firms) are loaded with ad-hoc inserts and are not in the repo.

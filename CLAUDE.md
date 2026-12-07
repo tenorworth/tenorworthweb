@@ -145,7 +145,10 @@ Live on HTTPS since 2026-09-07: tenorworth.com (marketing) and app.tenorworth.co
 - **Accounts** at `app.tenorworth.com/accounts` (frontend `src/pages/Accounts.tsx`, `Account.tsx`;
   queries in `src/lib/accounts.ts`, outreach templates in `src/lib/outreach.ts`): one record per
   credit union or partner firm with its people, a composer that fills the touch templates and opens
-  Mail or LinkedIn, and a `touches` log whose database trigger sets each person's next step. People
+  Mail or LinkedIn, and a `touches` log whose database trigger sets each person's next step. The
+  "LinkedIn notes to send" list shows only touch 1s with a due date: when anyone at an account
+  leaves step 0, a second trigger makes that account's unscheduled "second recipient" colleagues
+  due two days later; a new batch of primaries needs its due dates set when it is loaded. People
   attach to accounts by company name. Templates mirror `gtm/outreach-templates.md` (gitignored);
   change both together. Schema: `supabase/README.md#accounts-and-touches-apptenorworthcomaccounts`.
 - **Field calendar** at `app.tenorworth.com/events` (frontend `src/pages/Events.tsx`, queries and
