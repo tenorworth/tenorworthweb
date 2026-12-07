@@ -151,6 +151,14 @@ Live on HTTPS since 2026-09-07: tenorworth.com (marketing) and app.tenorworth.co
   due two days later; a new batch of primaries needs its due dates set when it is loaded. People
   attach to accounts by company name. Templates mirror `gtm/outreach-templates.md` (gitignored);
   change both together. Schema: `supabase/README.md#accounts-and-touches-apptenorworthcomaccounts`.
+- **LinkedIn lookups** (`src/lib/lookups.ts`, `src/components/Lookup.tsx`): "Can't find them" after
+  opening LinkedIn for a note (or "Can't find on LinkedIn" on a person) queues the contact in
+  `prospect_lookups` and holds them off the notes list. The local scheduled task `linkedin-lookups`
+  researches each one with web search only (never Chrome, never the LinkedIn account) and writes a
+  finding; the app lists findings under "Not found on LinkedIn" on `/accounts` and on the account
+  page, and Arka picks the action. The LinkedIn search drops "FCU" / "CU" / "(formerly ...)" from
+  account names (`orgCore` in `outreach.ts`) because profiles spell them out. See
+  `supabase/README.md#accounts-and-touches-apptenorworthcomaccounts`.
 - **Field calendar** at `app.tenorworth.com/events` (frontend `src/pages/Events.tsx`, queries and
   calendar links in `src/lib/events.ts`): San Diego sector events, mixers and speaker calls, with
   price, going/maybe/skip, add-to-calendar links and an "Ask Claude to register" queue. Tables

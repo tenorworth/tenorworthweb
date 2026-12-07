@@ -345,6 +345,15 @@ pipeline:
   becomes due two days later. Holds and "Optional second recipient" are left alone, and a due
   date already set is never moved. Security invoker, so a partner's touch schedules nobody the
   partner cannot see.
+- `migrations/20261207211240_prospect_lookups.sql`: `prospect_lookups`, the "Can't find them"
+  queue for contacts the LinkedIn search does not show. Asking (insert) keeps the contact's
+  next step on the row and replaces it with "Hold: LinkedIn lookup queued for Claude", which
+  takes them off the notes list. The scheduled Claude task "LinkedIn lookups" (weekdays at noon
+  and 5 pm, on the principal's Mac, web search only, never through his LinkedIn account) writes
+  `state` (found / no_profile / left / unclear), `finding`, `linkedin_url` and `sources`; a
+  finding makes the hold "ready to review", due today. Resolving (`resolved_at` + `resolution`)
+  puts the old step back if the hold is still there, so the app makes its own change first:
+  the profile link, touch 2 due today, or Lost. One open lookup per contact; admins only.
 
 Admin-only RLS, like the pipeline. The lists themselves (credit unions from the NCUA call
 reports, partner firms) are loaded with ad-hoc inserts and are not in the repo.

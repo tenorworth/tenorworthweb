@@ -260,7 +260,29 @@ export function mailto(to: string | null, subject: string | null, body: string):
   return `mailto:${to ?? ''}?${params.toString().replace(/\+/g, '%20')}`;
 }
 
+// The distinctive part of an organisation's name, the part people keep on their profiles.
+// Accounts abbreviate ("SchoolsFirst FCU") where profiles spell the name out or carry a rebrand
+// ("SchoolsFirst Federal Credit Union", "Wescom Financial"), and LinkedIn's people search
+// shows few or none of the people missing a keyword. So: no "(formerly ...)" note, no second
+// name after " / ", no FCU, CU or Credit Union, no APC, LLP, Inc or CPAs.
+export function orgCore(name: string): string {
+  const core = name
+    .split(' / ')[0]
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\b(federal credit union|credit union|fcu|cu)\b/gi, ' ')
+    .replace(/,?\s*\b(apc|llp|llc|inc|cpas?)\.?\s*$/i, ' ')
+    .replace(/^\s*of\s+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return core || name.trim();
+}
+
+// What the LinkedIn search is for: the person's name without any ", CPA" after it, and the
+// organisation's distinctive name.
+export function linkedinKeywords(name: string, company: string | null): string {
+  return [name.split(',')[0].trim(), company ? orgCore(company) : ''].filter(Boolean).join(' ');
+}
+
 export function linkedinSearch(name: string, company: string | null): string {
-  const q = [name, company].filter(Boolean).join(' ');
-  return `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(q)}`;
+  return `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(linkedinKeywords(name, company))}`;
 }

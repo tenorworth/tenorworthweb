@@ -7,6 +7,8 @@ import {
 } from '../lib/accounts';
 import type { Draft } from '../lib/outreach';
 import { NoteButtons } from '../components/NoteButtons';
+import { LookupPanel } from '../components/Lookup';
+import { hasFinding, useOpenLookups } from '../lib/lookups';
 
 type Sort = 'size' | 'due' | 'recent' | 'name';
 
@@ -71,6 +73,7 @@ export default function Accounts() {
       {adding && <AddAccount onDone={() => setAdding(false)} />}
 
       <NotesQueue />
+      <Lookups />
 
       <div className="mt-6 flex flex-wrap gap-3">
         <input
@@ -292,6 +295,64 @@ function NotesQueue() {
               <Link to={`/accounts/${a.id}`} className="text-brass-deep underline-offset-2 hover:underline">{p.name}</Link> ({a.name})
             </Fragment>
           ))}
+          .
+        </p>
+      )}
+    </section>
+  );
+}
+
+// Contacts LinkedIn did not show, with what the research task found about each. Those it has
+// not reached yet are named in one line; each also shows on its account page.
+function Lookups() {
+  const { data } = useOpenLookups();
+  const rows = (data ?? []).filter((l) => l.prospects);
+  if (!rows.length) return null;
+  const ready = rows.filter(hasFinding);
+  const waiting = rows.filter((l) => !hasFinding(l));
+  return (
+    <section aria-labelledby="lookups" className="mt-6 rounded-lg border border-cream-line bg-white/60 p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="lookups" className="text-xl">
+          Not found on LinkedIn <span className="text-base text-ink-muted">{ready.length} to review</span>
+        </h2>
+        <p className="text-xs text-ink-muted">Claude researches these on weekdays and says why LinkedIn didn't show them.</p>
+      </div>
+      {ready.length > 0 && (
+        <ul className="mt-3 divide-y divide-cream-line border-y border-cream-line">
+          {ready.map((l) => {
+            const p = l.prospects!;
+            return (
+              <li key={l.id} className="grid gap-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] md:gap-4">
+                <div className="min-w-0">
+                  {p.accounts
+                    ? <Link to={`/accounts/${p.accounts.id}`} className="font-medium hover:text-brass-deep">{p.name}</Link>
+                    : <Link to={`/pipeline/${p.id}`} className="font-medium hover:text-brass-deep">{p.name}</Link>}
+                  <p className="truncate text-xs text-ink-muted" title={p.title ?? undefined}>
+                    {[p.title, p.accounts?.name ?? p.company].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <LookupPanel lookup={l} p={p} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {waiting.length > 0 && (
+        <p className="mt-3 text-xs text-ink-muted">
+          Waiting for Claude:{' '}
+          {waiting.map((l, i) => {
+            const p = l.prospects!;
+            return (
+              <Fragment key={l.id}>
+                {i > 0 && ', '}
+                <Link to={p.accounts ? `/accounts/${p.accounts.id}` : `/pipeline/${p.id}`} className="text-brass-deep underline-offset-2 hover:underline">
+                  {p.name}
+                </Link>
+                {p.accounts && ` (${p.accounts.name})`}
+              </Fragment>
+            );
+          })}
           .
         </p>
       )}

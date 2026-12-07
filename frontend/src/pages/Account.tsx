@@ -14,6 +14,8 @@ import {
   partnerDraft, type Audience, type Context, type Draft, type PartnerPersona,
 } from '../lib/outreach';
 import { NoteButtons } from '../components/NoteButtons';
+import { AskLookup, LookupPanel } from '../components/Lookup';
+import { useOpenLookups, type Lookup } from '../lib/lookups';
 import { ago } from './Accounts';
 
 type Step = 1 | 2 | 3 | 4;
@@ -39,6 +41,8 @@ function Detail({ a, people, touches }: { a: A; people: P[]; touches: Touch[] })
   const navigate = useNavigate();
   const [compose, setCompose] = useState<{ p: P; step: Step } | null>(null);
   const [logFor, setLogFor] = useState<P | null>(null);
+  const { data: lookups } = useOpenLookups();
+  const lookupFor = (p: P) => lookups?.find((l) => l.prospect_id === p.id) ?? null;
 
   const facts = [
     a.kind === 'partner' ? 'Referral partner' : sectorLabel(a.sector),
@@ -99,6 +103,7 @@ function Detail({ a, people, touches }: { a: A; people: P[]; touches: Touch[] })
                   a={a}
                   p={p}
                   people={people}
+                  lookup={lookupFor(p)}
                   onCompose={(step) => { setLogFor(null); setCompose({ p, step }); }}
                   onLog={() => { setCompose(null); setLogFor(p); }}
                 />
@@ -201,7 +206,9 @@ function OpeningLine({ a }: { a: A }) {
   );
 }
 
-function Person({ a, p, people, onCompose, onLog }: { a: A; p: P; people: P[]; onCompose: (step: Step) => void; onLog: () => void }) {
+function Person({ a, p, people, lookup, onCompose, onLog }: {
+  a: A; p: P; people: P[]; lookup: Lookup | null; onCompose: (step: Step) => void; onLog: () => void;
+}) {
   const update = useUpdateProspect();
   const next = Math.min((p.sequence_step ?? 0) + 1, 4) as Step;
   const done = (p.sequence_step ?? 0) >= 4;
@@ -219,6 +226,9 @@ function Person({ a, p, people, onCompose, onLog }: { a: A; p: P; people: P[]; o
           {p.email && <a href={`mailto:${p.email}`} className="hover:text-brass-deep">{p.email}</a>}
           {p.linkedin_url && <a href={p.linkedin_url} target="_blank" rel="noreferrer" className="hover:text-brass-deep">LinkedIn</a>}
           {!p.email && !p.linkedin_url && <span>No email or LinkedIn yet</span>}
+          {!p.linkedin_url && !lookup && !closed && (
+            <AskLookup p={p} company={a.name} className="text-brass-deep hover:underline">Can't find on LinkedIn</AskLookup>
+          )}
         </p>
       </div>
       <div className="text-xs">
@@ -254,6 +264,7 @@ function Person({ a, p, people, onCompose, onLog }: { a: A; p: P; people: P[]; o
           <button type="button" className="btn-secondary px-3 py-1.5" onClick={onLog}>Log reply or call</button>
         </div>
       )}
+      {lookup && <div className="md:col-span-3"><LookupPanel lookup={lookup} p={p} /></div>}
     </li>
   );
 }
