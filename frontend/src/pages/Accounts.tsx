@@ -99,6 +99,7 @@ export default function Accounts() {
           <option value="">All tiers</option>
           <option value="1">Tier 1 · SD and OC</option>
           <option value="2">Tier 2 · rest of Southern California</option>
+          <option value="3">Tier 3 · rest of California</option>
         </select>
         {counties.length > 0 && (
           <select className="field w-auto" value={county} onChange={(e) => setCounty(e.target.value)} aria-label="County">
