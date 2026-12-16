@@ -3,12 +3,13 @@
 // supabase/migrations/20261026120000_accounts_touches.sql.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
+import { fetchAll } from './fetchAll';
 import { todayYmd, type Prospect, type ProspectInput, type Stage } from './pipeline';
 import { firstNote, noteDue, type Draft } from './outreach';
 
 export type AccountKind = 'buyer' | 'partner';
 export type AccountStatus = 'untouched' | 'working' | 'replied' | 'meeting' | 'client' | 'paused' | 'lost';
-export type TouchChannel = 'linkedin_note' | 'linkedin_dm' | 'email' | 'phone' | 'meeting' | 'other';
+export type TouchChannel = 'linkedin_note' | 'linkedin_dm' | 'instagram_dm' | 'email' | 'phone' | 'meeting' | 'other';
 export type Direction = 'out' | 'in';
 
 export const KINDS: { id: AccountKind; label: string }[] = [
@@ -29,6 +30,7 @@ export const ACCOUNT_STATUSES: { id: AccountStatus; label: string }[] = [
 export const CHANNELS: { id: TouchChannel; label: string }[] = [
   { id: 'linkedin_note', label: 'LinkedIn note' },
   { id: 'linkedin_dm', label: 'LinkedIn message' },
+  { id: 'instagram_dm', label: 'Instagram message' },
   { id: 'email', label: 'Email' },
   { id: 'phone', label: 'Phone' },
   { id: 'meeting', label: 'Meeting' },
@@ -135,19 +137,19 @@ export function useNotesQueue() {
     queryKey: ['accounts', 'notes-queue'],
     queryFn: async () => {
       const [accounts, people] = await Promise.all([
-        db().from('accounts').select('*').eq('kind', 'buyer'),
-        db().from('prospects').select('*').not('account_id', 'is', null),
+        fetchAll<Account>((from, to) =>
+          db().from('accounts').select('*').eq('kind', 'buyer').order('id').range(from, to)),
+        fetchAll<Prospect>((from, to) =>
+          db().from('prospects').select('*').not('account_id', 'is', null).order('id').range(from, to)),
       ]);
-      fail(accounts.error);
-      fail(people.error);
       const byAccount = new Map<string, Prospect[]>();
-      for (const p of people.data as Prospect[]) {
+      for (const p of people) {
         const list = byAccount.get(p.account_id!) ?? [];
         list.push(p);
         byAccount.set(p.account_id!, list);
       }
       const queue: QueuedNote[] = [];
-      for (const a of accounts.data as Account[]) {
+      for (const a of accounts) {
         const ps = byAccount.get(a.id) ?? [];
         for (const p of ps) if (noteDue(p, ps)) queue.push({ a, p, note: firstNote(a, p) });
       }
@@ -162,18 +164,18 @@ export function useAccounts() {
     queryKey: ['accounts'],
     queryFn: async () => {
       const [accounts, people] = await Promise.all([
-        db().from('accounts').select('*').order('name'),
-        db().from('prospects').select('id, account_id, stage, next_step_due, last_touch_at, sequence_step').not('account_id', 'is', null),
+        fetchAll<Account>((from, to) => db().from('accounts').select('*').order('name').order('id').range(from, to)),
+        fetchAll<PersonSummary>((from, to) =>
+          db().from('prospects').select('id, account_id, stage, next_step_due, last_touch_at, sequence_step')
+            .not('account_id', 'is', null).order('id').range(from, to)),
       ]);
-      fail(accounts.error);
-      fail(people.error);
       const byAccount = new Map<string, PersonSummary[]>();
-      for (const p of people.data as PersonSummary[]) {
+      for (const p of people) {
         const list = byAccount.get(p.account_id!) ?? [];
         list.push(p);
         byAccount.set(p.account_id!, list);
       }
-      return (accounts.data as Account[]).map((a): AccountRow => {
+      return accounts.map((a): AccountRow => {
         const ps = byAccount.get(a.id) ?? [];
         const open = ps.filter((p) => OPEN.includes(p.stage));
         const dues = open.map((p) => p.next_step_due).filter((d): d is string => !!d).sort();

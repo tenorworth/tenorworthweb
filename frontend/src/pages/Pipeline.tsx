@@ -7,6 +7,9 @@ import {
   partnerCanMove, sectorLabel, sourceLabel, useFindPhotos, useProspects, useUpdateProspect, type Prospect, type Stage,
 } from '../lib/pipeline';
 
+// Cards drawn per column before "Show more". A list can put several hundred in New at once.
+const COLUMN_PAGE = 50;
+
 export default function Pipeline() {
   const { data: prospects, isLoading, error } = useProspects();
   const update = useUpdateProspect();
@@ -19,6 +22,7 @@ export default function Pipeline() {
   const [source, setSource] = useState('');
   const [metAt, setMetAt] = useState('');
   const [dragOver, setDragOver] = useState<Stage | null>(null);
+  const [limits, setLimits] = useState<Partial<Record<Stage, number>>>({});
   const [refused, setRefused] = useState(false);   // a partner dropped a card on one of Tenorworth's stages
 
   const sources = useMemo(
@@ -131,6 +135,7 @@ export default function Pipeline() {
         <div className="flex min-w-max gap-3">
           {STAGES.map(({ id, label }) => {
             const cards = shown.filter((p) => p.stage === id);
+            const limit = limits[id] ?? COLUMN_PAGE;
             const value = cards.reduce((sum, p) => sum + (p.value_usd ?? 0), 0);
             return (
               <section
@@ -150,10 +155,19 @@ export default function Pipeline() {
                   {value > 0 && <span className="text-xs text-ink-muted">{formatUsd(value)}</span>}
                 </header>
                 <ol className="flex min-h-24 flex-col gap-2">
-                  {cards.map((p) => (
+                  {cards.slice(0, limit).map((p) => (
                     <Card key={p.id} p={p} owner={admin && p.owner_id ? ownerNames.get(p.owner_id) : undefined} />
                   ))}
                 </ol>
+                {cards.length > limit && (
+                  <button
+                    type="button"
+                    className="mt-2 py-1 text-xs text-brass-deep hover:underline"
+                    onClick={() => setLimits((l) => ({ ...l, [id]: limit + COLUMN_PAGE }))}
+                  >
+                    Show {Math.min(COLUMN_PAGE, cards.length - limit)} more of {cards.length - limit}
+                  </button>
+                )}
               </section>
             );
           })}

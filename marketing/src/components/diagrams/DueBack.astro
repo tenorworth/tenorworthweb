@@ -1,0 +1,57 @@
+---
+// When patients treated in the busy months come due. Each row: the month of
+// treatment (ink) and the window three to four months later (brass). The
+// interval is the one on the Botox Cosmetic label; nothing here is a result.
+export interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const months = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
+const x0 = 150, step = 112;
+const mx = (i: number) => x0 + step * i;
+const rows = [
+  { label: 'October', at: 0, due: 'January or February' },
+  { label: 'November', at: 1, due: 'February or March' },
+  { label: 'December', at: 2, due: 'March or April' },
+];
+---
+<!-- On a phone the timeline would scroll its answer out of sight, so the same three rows run as text. -->
+<dl class={`divide-y divide-cream-line border-y border-cream-line sm:hidden ${cls}`}>
+  {rows.map((r) => (
+    <div class="grid grid-cols-2 gap-4 py-4">
+      <dt><span class="block text-xs text-ink-muted">Treated</span><span class="font-display text-lg">{r.label}</span></dt>
+      <dd class="border-l-2 border-brass pl-4"><span class="block text-xs text-ink-muted">Due back</span><span class="font-display text-lg leading-snug">{r.due}</span></dd>
+    </div>
+  ))}
+</dl>
+<figure class={`hidden sm:block ${cls}`}>
+  <svg viewBox="0 0 960 250" class="block h-auto w-full" role="img" aria-labelledby="due-title">
+    <title id="due-title">Patients treated in October come due in January and February, those treated in November in February and March, and those treated in December in March and April</title>
+    <style>
+      .due-row  { font: 500 15px var(--font-display); fill: var(--color-ink); }
+      .due-axis { font: 400 12px var(--font-sans); fill: var(--color-ink-muted); }
+      .due-in   { font: 500 13px var(--font-sans); fill: var(--color-cream); }
+      .due-out  { font: 500 13px var(--font-sans); fill: var(--color-ink); }
+      .due-tick { stroke: var(--color-cream-line); stroke-width: 1; }
+    </style>
+    <text x="20" y="28" class="due-axis">Treated in</text>
+    {months.map((m, i) => (
+      <g>
+        <line x1={mx(i)} y1="42" x2={mx(i)} y2="244" class="due-tick" />
+        <text x={mx(i) + step / 2} y="28" text-anchor="middle" class="due-axis">{m}</text>
+      </g>
+    ))}
+    <line x1={mx(7)} y1="42" x2={mx(7)} y2="244" class="due-tick" />
+    {rows.map((r, i) => {
+      const y = 58 + i * 64;
+      return (
+        <g>
+          <text x="20" y={y + 25} class="due-row">{r.label}</text>
+          <rect x={mx(r.at) + 6} y={y} width={step - 12} height="40" rx="4" fill="var(--color-ink)" />
+          <text x={mx(r.at) + step / 2} y={y + 25} text-anchor="middle" class="due-in">Treated</text>
+          <line x1={mx(r.at + 1) - 6} y1={y + 20} x2={mx(r.at + 3) + 6} y2={y + 20} stroke="var(--color-ink)" stroke-width="1.5" stroke-dasharray="2 5" opacity="0.6" />
+          <rect x={mx(r.at + 3) + 6} y={y} width={step * 2 - 12} height="40" rx="4" fill="var(--color-brass)" />
+          <text x={mx(r.at + 4)} y={y + 25} text-anchor="middle" class="due-out">Due back</text>
+        </g>
+      );
+    })}
+  </svg>
+</figure>

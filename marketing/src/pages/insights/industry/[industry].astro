@@ -59,6 +59,9 @@ const breadcrumbs = {
     <p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted text-pretty">
       On site within the week in {industry.cities.join(', ')}, and anywhere else in {industry.region}.
     </p>
+    {!industry.service.startsWith('/services') && (
+      <a href={industry.service} class="btn-primary mt-10" data-event="service_click" data-industry={industry.id}>See what we do for {industry.lower}</a>
+    )}
   </section>
 
   <section class="container-wide grid gap-10 border-y border-cream-line py-14 sm:grid-cols-3">

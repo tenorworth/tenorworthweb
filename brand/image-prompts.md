@@ -95,6 +95,23 @@ haze through half-open blinds. + style suffix.
 Until the photograph exists, `marketing/src/assets/blog/claims-desk-woodland-hills.jpg` is a
 text-free brand-token placeholder; replace the file, keep the name.
 
+### A7. Med spa (San Diego)
+**Photo prompt:** Front desk of a small independent med spa in San Diego before opening,
+an open paper appointment book with several empty lines, a brass pen, a glass of water and
+a folded linen towel on a pale stone counter, soft coastal light through a sheer curtain, a
+closed treatment-room door out of focus. No syringes, no products, no faces, no mirrors.
++ style suffix.
+
+**Strip:**
+- Problem: "Patients come due every three or four months and leave without a date. New inquiries wait until someone is free."
+- Deployed: "A list of who is due back and one list of open inquiries, each with a drafted message. Your team approves, your own system sends."
+- Measure: "Share of due patients with a date booked. Minutes to first reply."
+
+`marketing/src/assets/blog/med-spa-front-desk-san-diego.jpg` is a brand-token illustration of
+the idea (a full season, then mostly empty return dates). It can stay; if a photograph replaces
+it, keep the name and update `heroAlt` and `heroCaption` in the article and `sectorAlts` on the
+home page.
+
 ---
 
 ## B. Charts and diagrams (SVG specs)

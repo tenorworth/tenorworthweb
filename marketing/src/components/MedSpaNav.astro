@@ -1,0 +1,19 @@
+---
+// The three med spa pages, for moving between them. The current page is marked.
+import { MED_SPA_PAGES } from '../config/medSpas';
+export interface Props { current: string }
+const { current } = Astro.props;
+---
+<nav class="border-b border-cream-line bg-cream" aria-label="Med spa pages">
+  <ul class="container-wide flex gap-6 overflow-x-auto text-sm sm:gap-8">
+    {MED_SPA_PAGES.map((p) => (
+      <li class="shrink-0">
+        <a
+          href={p.href}
+          aria-current={p.href === current ? 'page' : undefined}
+          class:list={['block border-b-2 py-4 transition hover:text-brass-deep', p.href === current ? 'border-brass font-medium text-ink' : 'border-transparent text-ink-muted']}
+        >{p.label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

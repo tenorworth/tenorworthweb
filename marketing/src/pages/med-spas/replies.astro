@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CTA from '../../components/CTA.astro';
+import MedSpaNav from '../../components/MedSpaNav.astro';
+import { PRICE, SOURCES, usd } from '../../config/medSpas';
+
+// How the inquiry half of the sprint works. The inbox is a drawn example with
+// invented names, and says so.
+const inbox = [
+  {
+    via: 'Instagram', wait: '4 min', who: 'Priya', asks: 'Do you have anything on Saturday? First time.',
+    tag: 'Draft ready', draft: 'Hi Priya, we do. I can offer 10:15 or 1:30 this Saturday, and the first visit starts with a consultation. Which suits you?',
+    rule: 'Booking and hours. Drafted, then sent by your front desk.',
+  },
+  {
+    via: 'Website form', wait: '11 min', who: 'Jo', asks: 'How much is it per unit and do you charge for a consult?',
+    tag: 'Alert sent', draft: 'Hi Jo, it is $14 a unit and the consultation is free. How much you would need is something the nurse works out with you. Would a weekday evening help?',
+    rule: 'Prices. Taken from the price list you gave us, never guessed. Past ten minutes, so someone was alerted.',
+  },
+  {
+    via: 'Missed call', wait: '2 min', who: 'Unknown number', asks: 'No voicemail.',
+    tag: 'Draft ready', draft: 'Hi, this is the front desk. Sorry we missed your call, we were with a patient. How can we help?',
+    rule: 'A text back to someone who just called you.',
+  },
+  {
+    via: 'Instagram', wait: '1 min', who: 'Sam', asks: 'I take blood thinners, is that a problem?',
+    tag: 'For the nurse', draft: '',
+    rule: 'A clinical question. Nothing is drafted. It goes to your nurse, marked first in the list.',
+  },
+];
+
+const setup = [
+  { title: 'Find every door', body: 'Website forms, Instagram, Google, missed calls, the old email address nobody checks. We write to each one and see where the message lands.' },
+  { title: 'Put them in one list', body: 'Oldest at the top, with how long each has waited. In the tools you already pay for when they can do it.' },
+  { title: 'Agree what may be drafted', body: 'Hours, prices, booking and directions: yes. Treatments, reactions and medicines: no. Your licensed lead signs off the rules.' },
+  { title: 'Set the ten-minute alert', body: 'One person, then a second if the first is with a patient. Overnight messages wait at the top of the list for the morning.' },
+];
+
+const faq = [
+  { q: 'Does anything answer patients on its own?', a: 'No. Software drafts, and a person on your team sends. If you already use an out-of-office note, we check that it says when you open.' },
+  { q: 'Why not an AI receptionist?', a: 'It may suit you later. Start by learning how many inquiries you get, where they arrive and how long they wait. Often one shared list and an alert fix most of it, with software you already have.' },
+  { q: 'Do we have to tell patients AI was used?', a: 'California requires a notice on AI-written messages about a patient’s health unless a licensed provider has reviewed them. Booking and price messages are treated as administrative. We keep drafts to the second kind, and your staff read every one.' },
+  { q: 'What about messages that mention a health condition?', a: 'New inquiries do include them, so we sign a confidentiality agreement before connecting any inbox, and it covers every service that touches the messages.' },
+];
+
+const title = 'Answer new med spa inquiries faster';
+const description =
+  'How a med spa can answer website, Instagram and missed-call inquiries in minutes: one list, drafted replies your team approves, and clinical questions sent to a nurse.';
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<BaseLayout title={title} description={description}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <MedSpaNav current="/med-spas/replies" />
+
+  <section class="bg-grid-paper border-b border-cream-line">
+    <div class="container-wide py-20 sm:py-24">
+      <p class="eyebrow">New inquiries</p>
+      <h1 class="mt-6 max-w-4xl text-4xl leading-[1.08] text-balance sm:text-6xl">
+        Someone asked about Saturday. Everyone was with a patient.
+      </h1>
+      <p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted text-pretty">
+        A new patient rarely writes to one med spa. This is how your front desk can answer in
+        minutes without leaving the person in front of them.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="/med-spas#reply-check" class="btn-primary" data-event="cta_click" data-source="med_spas_replies_check">Get a free reply check</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide py-24">
+    <div class="max-w-2xl">
+      <p class="eyebrow">One inquiry list</p>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">What your front desk would see.</h2>
+      <p class="mt-5 leading-relaxed text-ink-muted text-pretty">A drawn example. The names, times and prices are invented.</p>
+    </div>
+    <ul class="mt-12 divide-y divide-cream-line overflow-hidden rounded-lg border border-cream-line bg-white/50">
+      {inbox.map((m) => (
+        <li class="grid gap-x-8 gap-y-4 p-6 sm:p-8 lg:grid-cols-[11rem_1fr_1.35fr]">
+          <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:block">
+            <p class="font-medium">{m.via}</p>
+            <p class="text-sm tabular-nums text-ink-muted lg:mt-1">Waiting {m.wait}</p>
+          </div>
+          <div>
+            <p class="text-sm text-ink-muted">{m.who}</p>
+            <p class="mt-1 leading-relaxed">{m.asks}</p>
+          </div>
+          <div class:list={['border-l-2 pl-5', m.draft ? 'border-brass' : 'border-ink']}>
+            <p class="eyebrow">{m.tag}</p>
+            {m.draft && <p class="mt-2 leading-relaxed">{m.draft}</p>}
+            <p class="mt-2 text-sm leading-relaxed text-ink-muted text-pretty">{m.rule}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="bg-ink text-cream">
+    <div class="container-wide grid gap-10 py-20 lg:grid-cols-12">
+      <p class="font-display text-3xl leading-snug text-balance sm:text-4xl lg:col-span-7">
+        A small group of med spas answered new leads in under 13 minutes. The rest took between
+        four hours and 24 days.
+      </p>
+      <p class="self-end text-sm leading-relaxed text-cream/65 text-pretty lg:col-span-5">
+        From <a href={SOURCES.replyTimes} rel="noopener nofollow" target="_blank" class="underline decoration-brass underline-offset-4 hover:text-brass">CorralData’s 2026 benchmark of more than 100 med spa brands</a>,
+        published by AmSpa. CorralData sells reporting software to med spas. Your own number is the
+        one that matters, and a reply check will tell you what it is.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-wide py-24">
+    <div class="max-w-2xl">
+      <p class="eyebrow">How we set it up</p>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Four steps, inside the same two weeks.</h2>
+    </div>
+    <ol class="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2">
+      {setup.map((s, i) => (
+        <li class="grid grid-cols-[3rem_1fr] border-t border-cream-line pt-6">
+          <span class="font-display text-xl text-brass">0{i + 1}</span>
+          <div>
+            <h3 class="text-xl">{s.title}</h3>
+            <p class="mt-2 leading-relaxed text-ink-muted text-pretty">{s.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-12 text-ink-muted">The other half of the sprint finds <a href="/med-spas/rebooking" class="link-quiet text-ink">patients who are due back with no date</a>.</p>
+  </section>
+
+  <section class="container-wide grid gap-10 border-t border-cream-line pt-24 lg:grid-cols-12" aria-labelledby="faq-heading">
+    <div class="lg:col-span-4">
+      <p class="eyebrow">Questions owners ask</p>
+      <h2 id="faq-heading" class="mt-4 text-3xl text-balance sm:text-4xl">Who says what to a patient.</h2>
+      <p class="mt-5 text-sm leading-relaxed text-ink-muted text-pretty">California’s notice rule is explained by the <a href={SOURCES.genAiNotice} rel="noopener nofollow" target="_blank" class="link-quiet text-ink">Medical Board</a>. This page is general information, not legal advice.</p>
+    </div>
+    <dl class="divide-y divide-cream-line border-y border-cream-line lg:col-span-8">
+      {faq.map((f) => (
+        <div class="py-7">
+          <dt class="font-display text-xl">{f.q}</dt>
+          <dd class="mt-3 leading-relaxed text-ink-muted text-pretty">{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <CTA
+    source="med_spas_replies"
+    headline="Find out how long your patients wait."
+    body={`We can measure it before you spend anything. If the answer needs fixing, the two-week sprint is a fixed ${usd(PRICE.intro)} for our ${PRICE.introClients} med spas.`}
+    principal
+  />
+</BaseLayout>

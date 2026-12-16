@@ -1,0 +1,368 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CTA from '../components/CTA.astro';
+import Turnstile from '../components/Turnstile.astro';
+import DueBack from '../components/diagrams/DueBack.astro';
+import ApproveAndSend from '../components/diagrams/ApproveAndSend.astro';
+import MedSpaNav from '../components/MedSpaNav.astro';
+import { SITE, contactHref, functionsUrl } from '../config/site';
+import { PRICE, SOURCES, usd } from '../config/medSpas';
+
+// The page San Diego med spa owners land on from an Instagram message, an
+// email or a printed reply check. One offer, one free first step. Prices and
+// sources come from config/medSpas.ts, shared with the pages under /med-spas/.
+const LABEL_URL = SOURCES.botoxLabel;
+const BENCHMARK_URL = SOURCES.replyTimes;
+
+const deliverables = [
+  { name: 'The overdue list', body: 'Everyone treated three to six months ago with no next visit, and every consultation from the last 90 days that never booked. Built in your software, beside your staff.' },
+  { name: 'The messages', body: 'Written in your voice. Your team reads them, changes what it likes, and sends them from your own system, only to patients who agreed to receive marketing.' },
+  { name: 'One inquiry list', body: 'Website forms, Instagram messages and missed calls in one place. Each has a drafted reply, and an alert when something has waited ten minutes.' },
+  { name: 'What you already pay for', body: 'Reminders and rebooking prompts, set up properly in the booking software you have. We check what it can do before suggesting anything new.' },
+  { name: 'Before and after', body: 'Reply time, the share of due patients with a date, and visits booked from the list. Measured on day one and again at the end.' },
+];
+
+const limits = [
+  { title: 'Nothing sends itself', body: 'Every message is a draft until someone on your team approves it.' },
+  { title: 'No medical answers', body: 'Drafts cover booking, prices and reminders. A question about a treatment, a reaction or a medicine goes to your nurse.' },
+  { title: 'No invented faces or results', body: 'No AI-made skin, patients or before-and-after pictures, in anything we make for you.' },
+  { title: 'No fee per patient', body: 'California restricts payment for patient referrals. Our price is fixed, and it does not move with how many people book.' },
+  { title: 'Agreements before access', body: 'The first session is on your screen, with your staff at the keyboard. A signed confidentiality agreement comes before we connect an inbox or touch an export, and it covers any service that helps draft replies.' },
+  { title: 'Your list stays yours', body: 'The patient list stays in your software. We do not keep a copy or use it for anyone else.' },
+];
+
+const faq = [
+  { q: 'Have you done this for a med spa before?', a: `Not yet. That is why the ${PRICE.introClients} clients pay ${usd(PRICE.intro)}, in exchange for permission to publish the before-and-after numbers. The background behind it is seventeen years of building systems on regulated data in banking, health insurance and specialty insurance.` },
+  { q: 'Our booking software already sends reminders. Why would we need this?', a: 'You may not. The first thing we check is whether the reminders you have are switched on and reaching people. If the overdue list turns out to be short, we will say so, and you will not need the sprint.' },
+  { q: 'Is this an AI receptionist?', a: 'No. Nothing answers your phone or talks to patients on its own. Software finds who is due and drafts a message. A person on your team decides what is sent.' },
+  { q: 'What do you need from my staff?', a: 'Someone who knows your booking software for the first session, and someone to approve the drafts. We agree those times before we start, around your clinic hours.' },
+  { q: 'What happens after two weeks?', a: 'You keep everything: the list, the messages and the settings. If you would like it run for you each month, we will quote that once the sprint has worked. There is no subscription to cancel.' },
+  { q: 'Do you work outside San Diego?', a: 'Yes, across Southern California. In San Diego we come to you. Further away, most of the work happens on a shared screen.' },
+];
+
+const title = 'Patient rebooking for San Diego med spas';
+const description =
+  'A two-week, fixed-price sprint for independent med spas: find the patients due back with no date, answer new inquiries faster, and approve every message.';
+
+const service = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Rebook and Reply Sprint',
+  serviceType: 'Patient rebooking and inquiry response for med spas',
+  description,
+  url: `${SITE.url}/med-spas`,
+  provider: { '@type': 'ProfessionalService', name: SITE.name, url: SITE.url },
+  areaServed: [
+    { '@type': 'AdministrativeArea', name: 'San Diego County, California' },
+    { '@type': 'Place', name: 'Southern California' },
+  ],
+  audience: { '@type': 'BusinessAudience', audienceType: 'Independent medical spas' },
+  offers: {
+    '@type': 'Offer',
+    price: PRICE.standard,
+    priceCurrency: 'USD',
+    description: `${usd(PRICE.intro)} for the ${PRICE.introClients} clients.`,
+  },
+};
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+
+const fieldClass =
+  'w-full rounded-md border border-cream-line bg-white/60 px-4 py-3 text-ink placeholder:text-ink-muted/60 ' +
+  'transition focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/40';
+---
+<BaseLayout title={title} description={description}>
+  <Fragment slot="head">
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(service)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <MedSpaNav current="/med-spas" />
+
+  <!-- Hero -->
+  <section class="bg-grid-paper border-b border-cream-line">
+    <div class="container-wide py-20 sm:py-28">
+      <p class="eyebrow">For independent med spas in San Diego</p>
+      <h1 class="mt-6 max-w-4xl text-5xl leading-[1.05] text-balance sm:text-6xl lg:text-7xl">
+        Everyone you treated last season is due back. How many have a date?
+      </h1>
+      <p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted text-pretty">
+        Tenorworth finds the patients who left without a next visit and the inquiries nobody has
+        answered yet, and drafts the messages for your team to approve. Two weeks, one fixed price.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="#reply-check" class="btn-primary" data-event="cta_click" data-source="med_spas_hero_check">Get a free reply check</a>
+        <a href={contactHref('med_spas_hero')} class="btn-secondary" data-event="cta_click" data-source="med_spas_hero">Book a call</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two leaks -->
+  <section class="container-wide py-24">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Where bookings go missing</p>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Two questions worth asking your front desk tomorrow.</h2>
+    </div>
+    <div class="mt-12 grid gap-px overflow-hidden rounded-lg border border-cream-line bg-cream-line md:grid-cols-2">
+      <article class="flex flex-col bg-cream p-8 sm:p-10">
+        <span class="font-display text-2xl text-brass">01</span>
+        <h3 class="mt-4 text-2xl text-balance">Who is due back with nothing booked?</h3>
+        <p class="mt-4 mb-6 leading-relaxed text-ink-muted text-pretty">
+          The label for Botox Cosmetic puts its effect on frown lines at about three to four
+          months. Everyone treated in your busy season comes due early in the new year, whether
+          or not somebody called them.
+        </p>
+        <p class="mt-auto border-t border-cream-line pt-5 text-sm leading-relaxed text-ink-muted"><span class="font-medium text-ink">Try it yourself.</span> In your booking software, list everyone treated three to four months ago with no future visit. <a href="/med-spas/rebooking" class="link-quiet text-ink">See how we work that list</a>.</p>
+      </article>
+      <article class="flex flex-col bg-cream p-8 sm:p-10">
+        <span class="font-display text-2xl text-brass">02</span>
+        <h3 class="mt-4 text-2xl text-balance">How long does a new patient wait for an answer?</h3>
+        <p class="mt-4 mb-6 leading-relaxed text-ink-muted text-pretty">
+          When everyone is with a patient, an Instagram message waits. A 2026 study of more than
+          100 med spa brands found a small group replying in under 13 minutes. The rest took
+          between four hours and 24 days.
+        </p>
+        <p class="mt-auto border-t border-cream-line pt-5 text-sm leading-relaxed text-ink-muted"><span class="font-medium text-ink">Try it yourself.</span> Open your last ten Instagram inquiries and note how long each one waited. <a href="/med-spas/replies" class="link-quiet text-ink">See how the replies work</a>.</p>
+      </article>
+    </div>
+    <div class="mt-12 rounded-lg border border-cream-line bg-cream-deep/40 p-6 sm:p-10">
+      <p class="eyebrow">When a busy season comes due</p>
+      <DueBack class="mt-6" />
+      <p class="mt-4 text-sm text-ink-muted text-pretty">
+        Shown at three to four months. The right interval depends on the treatment and the patient.
+        Sources: <a href={LABEL_URL} rel="noopener nofollow" target="_blank" class="link-quiet">Botox Cosmetic prescribing information</a>.
+        Reply times: <a href={BENCHMARK_URL} rel="noopener nofollow" target="_blank" class="link-quiet">CorralData’s 2026 benchmark, published by AmSpa</a>. CorralData sells reporting software to med spas.
+      </p>
+    </div>
+  </section>
+
+  <!-- The sprint -->
+  <section id="sprint" class="scroll-mt-16 border-y border-cream-line bg-cream-deep/50">
+    <div class="container-wide grid gap-12 py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-28">
+          <p class="eyebrow">The Rebook and Reply Sprint</p>
+          <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Two weeks. Five things in place at the end.</h2>
+          <div class="mt-8 rounded-lg border border-cream-line bg-cream p-8">
+            <p class="font-display text-5xl">{usd(PRICE.intro)}</p>
+            <p class="mt-3 leading-relaxed text-ink-muted text-pretty">
+              Fixed price for our {PRICE.introClients} med spas, in exchange for permission to publish
+              the before-and-after numbers. {usd(PRICE.standard)} after that.
+            </p>
+            <p class="mt-5 border-t border-cream-line pt-5 text-sm leading-relaxed text-ink-muted">Half to start, half when all five are delivered.</p>
+            <a href={contactHref('med_spas_sprint')} class="btn-primary mt-6" data-event="cta_click" data-source="med_spas_sprint">Book a call</a>
+          </div>
+        </div>
+      </div>
+      <ol class="divide-y divide-cream-line border-y border-cream-line lg:col-span-7">
+        {deliverables.map((d, i) => (
+          <li class="grid grid-cols-[3rem_1fr] py-7">
+            <span class="font-display text-xl text-brass">0{i + 1}</span>
+            <div>
+              <h3 class="text-xl">{d.name}</h3>
+              <p class="mt-2 leading-relaxed text-ink-muted text-pretty">{d.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Limits -->
+  <section class="container-wide py-24">
+    <div class="max-w-2xl">
+      <p class="eyebrow">What stays with your team</p>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Software drafts. Your people decide.</h2>
+    </div>
+    <ApproveAndSend class="mt-10" />
+    <div class="mt-14 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {limits.map((l) => (
+        <div>
+          <div class="rule-brass mb-4"></div>
+          <h3 class="text-xl">{l.title}</h3>
+          <p class="mt-3 leading-relaxed text-ink-muted text-pretty">{l.body}</p>
+        </div>
+      ))}
+    </div>
+    <p class="mt-12 text-ink-muted">Further reading: <a href="/insights/med-spa-patients-due-back-san-diego" class="link-quiet text-ink">how to find your overdue patients yourself, and the California rules on messaging them</a>.</p>
+  </section>
+
+  <!-- Reply check -->
+  <section id="reply-check" class="scroll-mt-16 bg-ink text-cream" data-functions-url={functionsUrl()} data-email={SITE.email}>
+    <div class="container-wide grid gap-12 py-24 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <p class="eyebrow text-brass">Free, one page</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">See your med spa the way a new patient does.</h2>
+        <p class="mt-6 max-w-xl leading-relaxed text-cream/75 text-pretty">
+          Ask for a reply check and we will write to your med spa once on each channel, with an
+          ordinary question about appointments and prices. Then you get one page.
+        </p>
+        <ul class="mt-8 max-w-xl space-y-4">
+          <li class="flex gap-4 leading-relaxed"><span class="mt-3 h-px w-5 shrink-0 bg-brass"></span><span>How long each channel took to answer</span></li>
+          <li class="flex gap-4 leading-relaxed"><span class="mt-3 h-px w-5 shrink-0 bg-brass"></span><span>Whether someone can book online after you close</span></li>
+          <li class="flex gap-4 leading-relaxed"><span class="mt-3 h-px w-5 shrink-0 bg-brass"></span><span>The one fix we would make first</span></li>
+        </ul>
+        <p class="mt-8 max-w-xl text-sm leading-relaxed text-cream/65 text-pretty">
+          No fake bookings, no recorded calls, and nobody on your team is named. The page is yours to
+          keep whether or not we work together.
+        </p>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="rounded-lg bg-cream p-6 text-ink sm:p-8">
+          <form id="check-form" class="grid gap-5" novalidate>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <label class="grid gap-2 text-sm font-medium">
+                <span>Your name</span>
+                <input class={fieldClass} name="name" type="text" autocomplete="name" required maxlength="120" />
+              </label>
+              <label class="grid gap-2 text-sm font-medium">
+                <span>Email</span>
+                <input class={fieldClass} name="email" type="email" autocomplete="email" required maxlength="254" />
+              </label>
+            </div>
+            <label class="grid gap-2 text-sm font-medium">
+              <span>Med spa</span>
+              <input class={fieldClass} name="company" type="text" autocomplete="organization" required maxlength="120" />
+            </label>
+            <label class="grid gap-2 text-sm font-medium">
+              <span>Instagram or website <span class="font-normal text-ink-muted">(optional)</span></span>
+              <input class={fieldClass} name="handle" type="text" maxlength="200" placeholder="@yourmedspa" autocapitalize="none" spellcheck="false" />
+            </label>
+            <!-- Honeypot. Hidden from people; bots tend to fill it. -->
+            <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+              <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+            </div>
+            <Turnstile action="reply_check" />
+            <p id="check-error" class="text-sm text-brass-deep" role="alert" hidden></p>
+            <div class="flex flex-wrap items-center gap-4">
+              <button type="submit" class="btn-primary" data-event="cta_click" data-source="med_spas_reply_check">Request my reply check</button>
+              <span class="text-sm text-ink-muted">Please leave out patient details.</span>
+            </div>
+          </form>
+          <div id="check-done" tabindex="-1" class="focus:outline-none" hidden>
+            <p class="eyebrow">Request received</p>
+            <h3 class="mt-3 text-2xl text-balance">We will write to you within one business day.</h3>
+            <p class="mt-3 leading-relaxed text-ink-muted text-pretty">
+              The note will come to <span id="check-email" class="text-ink"></span> to agree which week suits you.
+              If you would rather talk first, <a class="link-quiet text-ink" href={contactHref("med_spas_check_done")} data-event="cta_click" data-source="med_spas_check_done">book a call</a>.
+            </p>
+          </div>
+          <noscript>
+            <p class="mt-4 text-sm text-ink-muted">This form needs JavaScript. Email <a class="link-quiet" href={`mailto:${SITE.email}`}>{SITE.email}</a> instead.</p>
+          </noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Questions -->
+  <section class="container-wide grid gap-10 pt-24 lg:grid-cols-12" aria-labelledby="faq-heading">
+    <div class="lg:col-span-4">
+      <p class="eyebrow">Questions owners ask</p>
+      <h2 id="faq-heading" class="mt-4 text-3xl text-balance sm:text-4xl">Straight answers.</h2>
+    </div>
+    <dl class="divide-y divide-cream-line border-y border-cream-line lg:col-span-8">
+      {faq.map((f) => (
+        <div class="py-7">
+          <dt class="font-display text-xl">{f.q}</dt>
+          <dd class="mt-3 leading-relaxed text-ink-muted text-pretty">{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <CTA
+    source="med_spas_footer"
+    headline="Bring one number: patients due back with no date."
+    body="Thirty minutes. If the number is small, we will say you do not need us. If it is not, we will tell you what two weeks would change."
+    principal
+  />
+
+  <script>
+    import { track } from '../lib/analytics';
+    import { partnerSource } from '../lib/partner';
+
+    const root = document.getElementById('reply-check') as HTMLElement;
+    const base = root.dataset.functionsUrl as string;
+    const contactEmail = root.dataset.email as string;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // Someone who arrived on a partner's link is credited to that partner.
+    const source = partnerSource() ?? 'med_spa_reply_check';
+
+    const form = document.getElementById('check-form') as HTMLFormElement;
+    const error = document.getElementById('check-error') as HTMLElement;
+    const done = document.getElementById('check-done') as HTMLElement;
+    const fallback = `Something went wrong. Please try again, or email ${contactEmail}.`;
+
+    // Turnstile, when it is configured. Tokens are single use, so a failed
+    // submit resets the widget before the visitor tries again.
+    const turnstile = () => (window as unknown as { turnstile?: { reset: () => void } }).turnstile;
+    const hasTurnstile = () => Boolean(document.querySelector('.cf-turnstile'));
+    const turnstileToken = () =>
+      (form.querySelector('[name="cf-turnstile-response"]') as HTMLInputElement | null)?.value ?? '';
+
+    const fail = (text: string) => { error.textContent = text; error.hidden = false; };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.hidden = true;
+      const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+      const fd = new FormData(form);
+      const company = String(fd.get('company') ?? '').trim();
+      const handle = String(fd.get('handle') ?? '').trim();
+      if (!company) {
+        fail('Please tell us the name of your med spa.');
+        (form.elements.namedItem('company') as HTMLInputElement).focus();
+        return;
+      }
+      const token = turnstileToken();
+      if (hasTurnstile() && !token) {
+        fail('Please finish the spam check above, then send. If nothing is showing, give it a moment and try again.');
+        document.querySelector('.cf-turnstile')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        track('lead_failed', { source, reason: 'turnstile_missing' });
+        return;
+      }
+      const payload = {
+        name: fd.get('name'),
+        email: fd.get('email'),
+        company,
+        message: handle ? `Asked for a reply check. Instagram or website: ${handle}` : 'Asked for a reply check.',
+        website: fd.get('website'),
+        source,
+        timezone: tz,
+        turnstileToken: token,
+      };
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${base}/lead`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          turnstile()?.reset();
+          const fields = data.fields ? Object.values(data.fields as Record<string, string>).join(' ') : '';
+          fail(fields || data.error || fallback);
+          track('lead_failed', { source, reason: data.fields ? 'validation' : String(data.error || 'server'), status: res.status });
+          return;
+        }
+        (document.getElementById('check-email') as HTMLElement).textContent = String(payload.email ?? '').trim().toLowerCase();
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+        track('reply_check_requested', { source, has_handle: Boolean(handle) });
+      } catch {
+        turnstile()?.reset();
+        fail(fallback);
+        track('lead_failed', { source, reason: 'network' });
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</BaseLayout>

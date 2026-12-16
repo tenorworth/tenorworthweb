@@ -51,8 +51,9 @@ export const NAV = [
 // Static route list for the sitemap. Insights posts and hub pages are added
 // from the content collection in sitemap.xml.ts. Keep in sync when pages are added.
 // /card is deliberately absent: it is the in-person contact page behind the QR
-// code and NFC tag (noindex), not a page for search.
-export const ROUTES = ['', 'services', 'insights', 'about', 'contact', 'book', 'privacy'] as const;
+// code and NFC tag (noindex), not a page for search. So is /med-spas/introductions,
+// the page sent to people who know med spa owners.
+export const ROUTES = ['', 'services', 'med-spas', 'med-spas/rebooking', 'med-spas/replies', 'insights', 'about', 'contact', 'book', 'privacy'] as const;
 
 // In-person contact card (/card) and the vCard it offers (/arka-bala.vcf).
 // The QR code and NFC tag both point at /card; `?s=qr` / `?s=nfc` tell the

@@ -1,0 +1,49 @@
+---
+// The med spa workflow: two lists become drafts, a person at the spa approves,
+// the spa's own system sends. Anything clinical goes to a nurse instead. Brass
+// is reserved for the human nodes, as in HumanInLoop.
+export interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<figure class={`overflow-x-auto ${cls}`}>
+  <svg viewBox="0 0 960 246" class="block h-auto w-full min-w-[720px]" role="img" aria-labelledby="aas-title">
+    <title id="aas-title">Patients due back and new inquiries are sorted. Booking, price and reminder messages are drafted and go to your team to approve. Anything clinical goes to your nurse to answer. Your own system sends the result.</title>
+    <style>
+      .aas-box   { fill: var(--color-cream); stroke: var(--color-ink); stroke-width: 1.5; }
+      .aas-human { fill: var(--color-brass); stroke: var(--color-brass-deep); stroke-width: 1.5; }
+      .aas-label { font: 500 14px var(--font-sans); fill: var(--color-ink); }
+      .aas-small { font: 400 12px var(--font-sans); fill: var(--color-ink-muted); }
+      .aas-flow  { fill: none; stroke: var(--color-ink); stroke-width: 1.5; }
+    </style>
+    <defs>
+      <marker id="aas-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="var(--color-ink)" />
+      </marker>
+    </defs>
+
+    <rect x="20" y="40" width="180" height="50" rx="4" class="aas-box" />
+    <text x="110" y="70" text-anchor="middle" class="aas-label">Patients due back</text>
+    <rect x="20" y="160" width="180" height="50" rx="4" class="aas-box" />
+    <text x="110" y="190" text-anchor="middle" class="aas-label">New inquiries</text>
+
+    <path d="M200 65 H232 V125 H268" class="aas-flow" marker-end="url(#aas-arrow)" />
+    <path d="M200 185 H232 V125" class="aas-flow" />
+    <rect x="268" y="100" width="156" height="50" rx="4" class="aas-box" />
+    <text x="346" y="130" text-anchor="middle" class="aas-label">Sorted and drafted</text>
+
+    <path d="M424 125 H456 V65 H520" class="aas-flow" marker-end="url(#aas-arrow)" />
+    <text x="520" y="28" class="aas-small">Booking, price, reminder</text>
+    <rect x="520" y="40" width="170" height="50" rx="4" class="aas-human" />
+    <text x="605" y="70" text-anchor="middle" class="aas-label">Your team approves</text>
+
+    <path d="M456 125 V185 H520" class="aas-flow" marker-end="url(#aas-arrow)" />
+    <text x="520" y="232" class="aas-small">Anything clinical</text>
+    <rect x="520" y="160" width="170" height="50" rx="4" class="aas-human" />
+    <text x="605" y="190" text-anchor="middle" class="aas-label">Your nurse answers</text>
+
+    <path d="M690 65 H722 V125 H758" class="aas-flow" marker-end="url(#aas-arrow)" />
+    <path d="M690 185 H722 V125" class="aas-flow" />
+    <rect x="758" y="100" width="182" height="50" rx="4" class="aas-box" />
+    <text x="849" y="130" text-anchor="middle" class="aas-label">Your system sends it</text>
+  </svg>
+</figure>

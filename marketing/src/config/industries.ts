@@ -1,4 +1,4 @@
-// The six sectors the practice serves, with the copy the Insights hub pages
+// The seven sectors the practice serves, with the copy the Insights hub pages
 // use. Keep the problem / deployed / measure lines in step with
 // brand/image-prompts.md section A.
 export const INDUSTRY_IDS = [
@@ -8,6 +8,7 @@ export const INDUSTRY_IDS = [
   'life-sciences',
   'hospitality',
   'insurance',
+  'med-spas',
 ] as const;
 
 export type IndustryId = (typeof INDUSTRY_IDS)[number];
@@ -98,6 +99,18 @@ export const INDUSTRIES: Record<IndustryId, Industry> = {
     deployed: 'Intake and file-summary agents that cite the policy form and the regulation. The adjuster decides, and the log shows it.',
     measure: 'Hours per submission. Days from proof of claim to decision.',
     service: '/services#roadmap',
+  },
+  'med-spas': {
+    id: 'med-spas',
+    name: 'Med spas',
+    lower: 'med spas',
+    short: 'Med spas',
+    region: 'San Diego',
+    cities: ['Point Loma', 'La Jolla', 'Mission Valley', 'Carlsbad'],
+    problem: 'Patients come due every three or four months and leave without a date. New inquiries wait until someone is free.',
+    deployed: 'A list of who is due back and one list of open inquiries, each with a drafted message. Your team approves, your own system sends.',
+    measure: 'Share of due patients with a date booked. Minutes to first reply.',
+    service: '/med-spas',
   },
 };
 

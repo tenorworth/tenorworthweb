@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CTA from '../../components/CTA.astro';
+import MedSpaNav from '../../components/MedSpaNav.astro';
+import { PRICE, SOURCES, usd } from '../../config/medSpas';
+
+// How the overdue-patient half of the sprint works, for an owner or manager who
+// wants the detail before a call. The calculator runs in the browser and sends
+// nothing anywhere.
+const VISIT = 527; // average visit, AmSpa article (SOURCES.visitValue)
+
+const reasons = [
+  { title: 'Checkout is the busiest minute', body: 'The next patient is in the chair and the phone is ringing. “I’ll text you to book” is said kindly, and then the day happens.' },
+  { title: 'Reminders need an appointment', body: 'Most reminders confirm a visit that already exists. A patient who left without a date may never enter that system at all.' },
+  { title: 'The report has no owner', body: 'Many booking systems can list who has not been back. It helps only when a named person opens it every week and does something with it.' },
+];
+
+const days = [
+  { when: 'Day 1', title: 'Count together', body: 'On your screen, with your staff at the keyboard. How many people you treated last season, and how many have a date. If the number is small, we stop there.' },
+  { when: 'Days 2 and 3', title: 'Clean the list', body: 'Out come patients who opted out of marketing, anyone your clinical team says should not be contacted, and people who already have a visit under another name.' },
+  { when: 'Days 4 and 5', title: 'Write the messages', body: 'Three short versions in your voice. Your team edits them. Your clinical lead decides the interval for each treatment.' },
+  { when: 'Days 6 to 9', title: 'Approve and send', body: 'Small batches, from your own system, after someone on your team has read them. Replies go to a person, the same day.' },
+  { when: 'Day 10', title: 'Count again', body: 'The same question as day one, next to the first answer. Then a weekly routine your front desk can run without us.' },
+];
+
+const faq = [
+  { q: 'Will patients feel chased?', a: 'One message, from someone they know, at about the time they would expect to come back. No countdowns and no discounts unless you want one. Anyone who does not answer is left alone.' },
+  { q: 'Can we message everyone on the list?', a: 'No. Marketing texts need the patient’s prior written consent, so the list starts with who agreed to hear from you. The others can be mentioned to your team for a conversation at their next visit.' },
+  { q: 'Does a patient list leave our software?', a: 'Not for the first session, which happens on your screen. If later work needs an export or a connection, we sign a confidentiality agreement first, and a HIPAA agreement where one applies.' },
+  { q: 'Which booking software do you work with?', a: 'Whichever you have. We start with what it can already do, because the answer is sometimes a setting nobody has switched on.' },
+];
+
+const title = 'Bring back med spa patients who are due';
+const description =
+  'How to find med spa patients who are due back with no visit booked, what to send them, and what the gap is worth. With a calculator you can try on your own numbers.';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const inputClass =
+  'w-full rounded-md border border-cream-line bg-white/60 px-4 py-3 text-lg tabular-nums text-ink ' +
+  'transition focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/40';
+---
+<BaseLayout title={title} description={description}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <MedSpaNav current="/med-spas/rebooking" />
+
+  <section class="bg-grid-paper border-b border-cream-line">
+    <div class="container-wide py-20 sm:py-24">
+      <p class="eyebrow">Patients due back</p>
+      <h1 class="mt-6 max-w-4xl text-4xl leading-[1.08] text-balance sm:text-6xl">
+        They liked the result. They left without a date.
+      </h1>
+      <p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted text-pretty">
+        These patients already know you and have already paid you. This page shows how to find
+        them, what to send, and how to tell whether the work is worth doing at all.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-wide py-24">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Why it happens</p>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Nobody forgot. Nobody was asked to remember.</h2>
+    </div>
+    <div class="mt-12 grid gap-10 md:grid-cols-3">
+      {reasons.map((r) => (
+        <div>
+          <div class="rule-brass mb-4"></div>
+          <h3 class="text-xl">{r.title}</h3>
+          <p class="mt-3 leading-relaxed text-ink-muted text-pretty">{r.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Calculator -->
+  <section id="calculator" class="scroll-mt-16 bg-ink text-cream">
+    <div class="container-wide grid gap-12 py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="eyebrow text-brass">Try your own numbers</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">What are the empty dates worth?</h2>
+        <p class="mt-6 leading-relaxed text-cream/75 text-pretty">
+          Two of these you can read off your booking software in five minutes. The last is a guess,
+          so move it and see how much the answer depends on it.
+        </p>
+        <p class="mt-6 text-sm leading-relaxed text-cream/60 text-pretty">
+          This is arithmetic on what you type, not a forecast. It shows revenue, not profit. Nothing
+          you enter leaves this page. The starting visit value of {usd(VISIT)} is an industry average
+          <a href={SOURCES.visitValue} rel="noopener nofollow" target="_blank" class="underline decoration-brass underline-offset-4 hover:text-brass">published by AmSpa</a>,
+          from a company that sells marketing software. Use your own.
+        </p>
+      </div>
+      <div class="lg:col-span-7">
+        <div id="calc" class="rounded-lg bg-cream p-6 text-ink sm:p-10">
+          <div class="grid gap-6 sm:grid-cols-3">
+            <label class="grid content-between gap-2 text-sm font-medium">
+              <span>Patients treated three to four months ago</span>
+              <input id="c-treated" class={inputClass} type="number" inputmode="numeric" min="0" max="100000" value="200" />
+            </label>
+            <label class="grid content-between gap-2 text-sm font-medium">
+              <span>Of those, how many have a next visit booked</span>
+              <input id="c-booked" class={inputClass} type="number" inputmode="numeric" min="0" max="100000" value="80" />
+            </label>
+            <label class="grid content-between gap-2 text-sm font-medium">
+              <span>Average visit, in dollars</span>
+              <input id="c-visit" class={inputClass} type="number" inputmode="numeric" min="0" max="100000" value={VISIT} />
+            </label>
+          </div>
+          <label class="mt-8 block text-sm font-medium">
+            <span class="flex justify-between gap-4"><span>Share who come back once someone asks</span><output id="c-share-out" class="tabular-nums">20%</output></span>
+            <input id="c-share" class="mt-3 w-full accent-brass-deep" type="range" min="5" max="60" step="5" value="20" />
+          </label>
+          <div class="mt-8 grid gap-6 border-t border-cream-line pt-8 sm:grid-cols-3" aria-live="polite">
+            <div><p class="font-display text-4xl tabular-nums" id="r-gap">120</p><p class="mt-1 text-sm text-ink-muted">patients with no date</p></div>
+            <div><p class="font-display text-4xl tabular-nums" id="r-back">24</p><p class="mt-1 text-sm text-ink-muted">come back, at that share</p></div>
+            <div><p class="font-display text-4xl tabular-nums" id="r-value">$12,648</p><p class="mt-1 text-sm text-ink-muted">in visits</p></div>
+          </div>
+          <p id="r-note" class="mt-6 text-sm leading-relaxed text-ink-muted text-pretty"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide grid gap-12 py-24 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <div class="lg:sticky lg:top-28">
+        <p class="eyebrow">Ten working days</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">What happens, and who does it.</h2>
+        <p class="mt-5 leading-relaxed text-ink-muted text-pretty">This is the patient half of the <a href="/med-spas#sprint" class="link-quiet text-ink">Rebook and Reply Sprint</a>. The <a href="/med-spas/replies" class="link-quiet text-ink">inquiry half</a> runs alongside it.</p>
+      </div>
+    </div>
+    <ol class="divide-y divide-cream-line border-y border-cream-line lg:col-span-8">
+      {days.map((d) => (
+        <li class="grid gap-2 py-7 sm:grid-cols-[8rem_1fr]">
+          <span class="font-display text-lg text-brass-deep">{d.when}</span>
+          <div>
+            <h3 class="text-xl">{d.title}</h3>
+            <p class="mt-2 leading-relaxed text-ink-muted text-pretty">{d.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="border-y border-cream-line bg-cream-deep/50">
+    <div class="container-wide grid gap-12 py-24 lg:grid-cols-2">
+      <div>
+        <p class="eyebrow">What a message looks like</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Short, from a person, with no treatment named.</h2>
+        <p class="mt-6 leading-relaxed text-ink-muted text-pretty">
+          A phone is often read by someone other than its owner, so the message says when you last saw
+          them, not what they had done. California treats the details of a visit as
+          <a href={SOURCES.confidentiality} rel="noopener nofollow" target="_blank" class="link-quiet text-ink">confidential medical information</a>,
+          and good manners agree.
+        </p>
+      </div>
+      <div class="space-y-4">
+        <figure class="rounded-lg border border-cream-line bg-cream p-6">
+          <figcaption class="eyebrow">Example draft</figcaption>
+          <p class="mt-3 leading-relaxed">Hi Dana, it’s Maria at the front desk. We last saw you in October and you’re about due. Would you like me to hold a time, evening or Saturday? Reply STOP to opt out.</p>
+          <p class="mt-4 border-t border-cream-line pt-4 text-sm text-ink-muted">Waiting for approval. Names are invented.</p>
+        </figure>
+        <figure class="rounded-lg border border-cream-line bg-cream p-6">
+          <figcaption class="eyebrow">What we would not send</figcaption>
+          <p class="mt-3 leading-relaxed text-ink-muted line-through decoration-brass">Hi Dana! Your Botox has worn off. Book in the next 24 hours for 20% off!</p>
+          <p class="mt-4 border-t border-cream-line pt-4 text-sm text-ink-muted">It names the treatment, makes a medical claim about her, and adds pressure.</p>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide grid gap-10 pt-24 lg:grid-cols-12" aria-labelledby="faq-heading">
+    <div class="lg:col-span-4">
+      <p class="eyebrow">Questions owners ask</p>
+      <h2 id="faq-heading" class="mt-4 text-3xl text-balance sm:text-4xl">Before you say yes.</h2>
+      <p class="mt-5 leading-relaxed text-ink-muted text-pretty">To do this without us, start with <a href="/insights/med-spa-patients-due-back-san-diego" class="link-quiet text-ink">our step-by-step article</a>.</p>
+    </div>
+    <dl class="divide-y divide-cream-line border-y border-cream-line lg:col-span-8">
+      {faq.map((f) => (
+        <div class="py-7">
+          <dt class="font-display text-xl">{f.q}</dt>
+          <dd class="mt-3 leading-relaxed text-ink-muted text-pretty">{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <CTA
+    source="med_spas_rebooking"
+    headline="Let’s count them together."
+    body={`Thirty minutes at your screen or on a call. If there is a gap worth closing, the sprint is a fixed ${usd(PRICE.intro)} for our ${PRICE.introClients} med spas. If there is not, you will have checked.`}
+    principal
+  />
+
+  <script>
+    const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const num = (id: string) => Math.max(0, Math.floor(Number(el<HTMLInputElement>(id).value) || 0));
+    const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+
+    function update() {
+      const treated = num('c-treated');
+      const booked = Math.min(num('c-booked'), treated);
+      const visit = num('c-visit');
+      const share = Number(el<HTMLInputElement>('c-share').value);
+      const gap = treated - booked;
+      const back = Math.round((gap * share) / 100);
+      el('c-share-out').textContent = `${share}%`;
+      el('r-gap').textContent = fmt(gap);
+      el('r-back').textContent = fmt(back);
+      el('r-value').textContent = '$' + fmt(back * visit);
+      el('r-note').textContent =
+        treated === 0 ? 'Enter how many patients you treated three to four months ago.'
+        : num('c-booked') > treated ? 'More booked than treated, so we have counted everyone as booked. Check the two numbers.'
+        : gap / treated < 0.15 ? 'Most of your patients already have a date. You probably do not need help with this.'
+        : `${Math.round((gap / treated) * 100)} in every 100 left without a date.`;
+    }
+    for (const id of ['c-treated', 'c-booked', 'c-visit', 'c-share']) el(id).addEventListener('input', update);
+    update();
+  </script>
+</BaseLayout>

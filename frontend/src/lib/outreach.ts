@@ -1,6 +1,7 @@
-// Outreach templates for the account pages: the credit-union three-touch sequence and the
-// referral-partner sequence, as functions of the person and the account. The wording mirrors
-// gtm/outreach-templates.md (kept out of the repo); change both together.
+// Outreach templates for the account pages: the credit-union three-touch sequence, the med spa
+// sequence and the referral-partner sequence, as functions of the person and the account. The
+// wording mirrors gtm/outreach-templates.md and, for med spas, gtm/med-spas.md (both kept out of
+// the repo); change both together.
 //
 // Every message needs a specific line about the organisation. The account's `opening_line`
 // supplies it; when it is empty the template leaves a visible placeholder so a generic note
@@ -70,6 +71,7 @@ const ARTICLES: Record<string, string> = {
   'life-sciences': 'validated-ai-retrieval-sops-deviations-san-diego-biotech',
   hospitality: 'night-audit-reconciliation-automation-palm-springs-hotels',
   insurance: 'ai-claim-file-california-fair-claims-settlement-practices',
+  'med-spas': 'med-spa-patients-due-back-san-diego',
 };
 
 export function articleUrl(sector: string | null, campaign: string): string {
@@ -139,6 +141,80 @@ Arka`,
       };
   }
 }
+
+// ── Med spas ────────────────────────────────────────────────────────────────
+// Owners live on Instagram, not LinkedIn, so touch 1 is an Instagram message. It answers the
+// reply check: the same question sent to every med spa on the same day. The account's opening
+// line holds that med spa's own result, and nothing goes out without it.
+
+export const isMedSpa = (sector: string | null) => sector === 'med-spas';
+export const RESULT_PLACEHOLDER = '[their result: "Yours took 5 hours. The quickest took 6 minutes."]';
+
+// Recommended on 2026-12-15 for the first three clients, and the price on /med-spas. Change both.
+const MED_SPA_INTRO = '$1,500';
+
+// "Cynthia (surname to find)" greets as Cynthia, "Dr. Chang" as Dr. Chang, and an owner nobody
+// has named yet leaves a gap to fill.
+function greeting(name: string): string {
+  if (/^owner\b/i.test(name)) return '[first name]';
+  return /^dr\.?\s+\S+$/i.test(name.trim()) ? name.trim() : firstName(name.replace(/^dr\.?\s+/i, ''));
+}
+
+export function medSpaDraft(step: 1 | 2 | 3 | 4, ctx: Context, name: string): Draft {
+  const result = ctx.specificLine?.trim() || RESULT_PLACEHOLDER;
+  const first = greeting(name);
+  switch (step) {
+    case 1:
+      return {
+        channel: 'instagram_dm', step, title: 'Touch 1: Instagram, their reply time', subject: null,
+        body: `Thanks. I should say why I asked: I'm a consultant in San Diego, and I sent local med spas the same question on the same day to see how long a new patient waits. ${result}
+
+I made a one-page note for each owner with the one fix I'd do first. It's free. Who should I send it to?
+
+Arka, Tenorworth`,
+      };
+    case 2:
+      return {
+        channel: 'email', step, title: 'Touch 2: email, the one-page note',
+        subject: `${ctx.orgName}: how long a new patient waits for a reply`,
+        body: `${first},
+
+I sent local med spas the same question a new patient would ask, all on the same day. ${result}
+
+The second question matters more, and only you can answer it: of everyone you treated in October and November, how many have their next visit booked?
+
+I run a two-week, fixed-price sprint that finds those patients in your own software and drafts the messages for your team to approve. The patient list stays in your software. You would be one of my first three med spas, so the price is ${MED_SPA_INTRO} and I ask to publish the before-and-after numbers. How it works: https://tenorworth.com/med-spas
+
+Could I have fifteen minutes this week? The one-page note on your replies is yours either way.
+
+${SIGNATURE}
+[postal address]
+If you would rather not hear from me, reply "no" and I will not write again.`,
+      };
+    case 3:
+      return {
+        channel: 'email', step, title: 'Touch 3: email, one thing to try without me',
+        subject: `Re: ${ctx.orgName}: how long a new patient waits for a reply`,
+        body: `${first}, one thing to try without me: in your booking software, list everyone treated in October and November with no future visit. If the number is small, you don't need me. If it isn't, I can have the messages ready for your approval in a week.
+
+Arka`,
+      };
+    case 4:
+      return {
+        channel: 'email', step, title: 'Touch 4: close',
+        subject: `Re: ${ctx.orgName}: how long a new patient waits for a reply`,
+        body: `${first}, closing the loop. If rebooking or slow replies become a problem later in the year, I am in San Diego and easy to find. Thank you for reading.
+
+Arka`,
+      };
+  }
+}
+
+// The med spa's Instagram page, from the account's notes.
+export const instagramOf = (notes: string | null): string | null => {
+  const handle = notes?.match(/instagram\.com\/([\w.]+)/i)?.[1];
+  return handle ? `https://www.instagram.com/${handle}` : null;
+};
 
 // ── Referral partners ───────────────────────────────────────────────────────
 
@@ -221,6 +297,7 @@ Arka`,
 // Whether a contact's LinkedIn note is due: nothing sent yet, not on hold, due today or earlier.
 // A second recipient waits until someone else at the account had touch 1 two or more days ago.
 export function noteDue(p: Prospect, accountPeople: Prospect[]): boolean {
+  if (isMedSpa(p.sector)) return false;   // reached on Instagram, in their own words
   if ((p.sequence_step ?? 0) > 0 || p.stage === 'won' || p.stage === 'lost') return false;
   if (!p.next_step || /^hold/i.test(p.next_step)) return false;
   if (!p.next_step_due || p.next_step_due > todayYmd()) return false;

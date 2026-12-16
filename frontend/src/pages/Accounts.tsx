@@ -14,6 +14,8 @@ type Sort = 'size' | 'due' | 'recent' | 'name';
 
 const toUrl = (s: string) => (s && !/^https?:\/\//i.test(s) ? `https://${s}` : s);
 
+const PAGE = 100;   // rows drawn before "Show more"
+
 export default function Accounts() {
   const { data, isLoading, error } = useAccounts();
   const [search, setSearch] = useState('');
@@ -24,6 +26,7 @@ export default function Accounts() {
   const [status, setStatus] = useState('');
   const [sort, setSort] = useState<Sort>('size');
   const [adding, setAdding] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
 
   const counties = useMemo(
     () => [...new Set((data ?? []).map((a) => a.county).filter((c): c is string => !!c))].sort(),
@@ -95,7 +98,7 @@ export default function Accounts() {
         <select className="field w-auto" value={tier} onChange={(e) => setTier(e.target.value)} aria-label="Tier">
           <option value="">All tiers</option>
           <option value="1">Tier 1 · SD and OC</option>
-          <option value="2">Tier 2 · LA, IE, Ventura</option>
+          <option value="2">Tier 2 · rest of Southern California</option>
         </select>
         {counties.length > 0 && (
           <select className="field w-auto" value={county} onChange={(e) => setCounty(e.target.value)} aria-label="County">
@@ -136,9 +139,14 @@ export default function Accounts() {
               </tr>
             </thead>
             <tbody>
-              {shown.map((a) => <Row key={a.id} a={a} />)}
+              {shown.slice(0, limit).map((a) => <Row key={a.id} a={a} />)}
             </tbody>
           </table>
+          {shown.length > limit && (
+            <button type="button" className="mt-4 text-sm text-brass-deep hover:underline" onClick={() => setLimit(limit + PAGE)}>
+              Show {Math.min(PAGE, shown.length - limit)} more of {shown.length - limit}
+            </button>
+          )}
         </div>
       )}
     </main>

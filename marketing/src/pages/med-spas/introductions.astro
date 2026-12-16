@@ -1,0 +1,194 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, AUTHOR, contactHref } from '../../config/site';
+import { PRICE, usd } from '../../config/medSpas';
+
+// Sent to people who know med spa owners: sales reps, trainers, friends. Not in
+// the sitemap and not indexed. Opened on a personal link (?source=partner_<slug>),
+// the links and messages on this page carry that person's tag; names and pay
+// never appear here.
+const minute = [
+  'Patients come back every few months, and many leave without a date. New ones write on Instagram and wait.',
+  'Tenorworth spends two weeks with the front desk. We find who is due, put every new inquiry in one list, and draft the replies. Staff approve each one and send it from their own system.',
+  `It is a fixed ${usd(PRICE.intro)} for the ${PRICE.introClients} med spas. No subscription, and no fee per patient.`,
+];
+
+const fit = [
+  { yes: 'The owner treats patients, or is in the building most days', no: 'A national chain, or a group with its own marketing department' },
+  { yes: 'One to three locations', no: 'A surgery center with a full coordinator team' },
+  { yes: 'The front desk also answers Instagram', no: 'A solo esthetician with no injectables or laser' },
+  { yes: 'Pays for booking software and uses half of it', no: 'Already has a recall routine that works' },
+];
+
+const signs = [
+  { say: '“We’re slammed until New Year and then it goes quiet.”', means: 'The holiday patients come due from late winter. Ask how many have a date.' },
+  { say: '“My front desk is also my social media.”', means: 'New inquiries are waiting. A free reply check will show how long.' },
+  { say: '“We pay for all this software and nobody uses it.”', means: 'We start with what they have, so they may need nothing new.' },
+  { say: '“I’m trying to hire a coordinator.”', means: 'The gap is real and there is a budget for it.' },
+];
+
+const steps = [
+  { title: 'Ask the owner first', body: '“I know someone who does this. Would it be useful if I put you in touch?” A yes is all we need.' },
+  { title: 'Send one message to both of us', body: 'Text or email. Use the words below or your own.' },
+  { title: 'We answer within one business day', body: 'With two times for a short call, or a reply check if they would rather see something first.' },
+  { title: 'You hear what happened', body: 'Either way. If it is not a fit, we will tell the owner so, and tell you.' },
+];
+
+const asks = [
+  { q: 'Is this another AI receptionist?', a: 'No. Nothing talks to patients on its own. Software finds who is due and drafts a message, and a person on their team decides.' },
+  { q: 'Have they done this for a med spa?', a: `Not yet, and please say so. It is why the ${PRICE.introClients} pay ${usd(PRICE.intro)}. ${AUTHOR.name} has spent seventeen years building systems on regulated data in banking and insurance.` },
+  { q: 'Our software already sends reminders.', a: 'Then the first session may show they do not need us. Checking costs them nothing.' },
+  { q: 'Who sees the patient list?', a: 'It stays in their software. The first session is on their screen, with their staff at the keyboard.' },
+];
+
+const please = [
+  'No promises about results, or how many patients will come back. We do not know until we count.',
+  'No patient names, photos or stories, even friendly ones.',
+  'No customer lists or price sheets from an employer, past or present. An owner you know is welcome. A file is not.',
+];
+
+const pages = [
+  { href: '/med-spas', label: 'The offer', body: 'What the two weeks include, the price, and the free reply check.' },
+  { href: '/med-spas/rebooking', label: 'Patients due back', body: 'With a calculator. The best one to open together on a phone.' },
+  { href: '/med-spas/replies', label: 'New inquiries', body: 'What the front desk would see, and what goes to the nurse.' },
+  { href: '/insights/med-spa-patients-due-back-san-diego', label: 'Do it yourself', body: 'A step-by-step article. Good for an owner who is not ready to talk.' },
+];
+
+const title = 'If you know med spa owners';
+const description = 'What Tenorworth does for med spas in one minute, who it suits, and how to introduce us.';
+---
+<BaseLayout title={title} description={description} noindex>
+  <section class="bg-grid-paper border-b border-cream-line">
+    <div class="container-wide py-20 sm:py-24">
+      <p class="eyebrow">For people who know med spa owners</p>
+      <h1 class="mt-6 max-w-4xl text-4xl leading-[1.08] text-balance sm:text-6xl">You know the owners. Here is what we do for them.</h1>
+      <div class="mt-10 max-w-3xl space-y-5 border-l-2 border-brass pl-6 text-lg leading-relaxed text-pretty">
+        {minute.map((m) => <p>{m}</p>)}
+      </div>
+      <p class="mt-6 pl-6 text-sm text-ink-muted">Read aloud, that takes under a minute.</p>
+    </div>
+  </section>
+
+  <section class="container-wide py-20">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Who it suits</p>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">A good fit, and a polite no.</h2>
+    </div>
+    <div class="mt-10 grid gap-px overflow-hidden rounded-lg border border-cream-line bg-cream-line md:grid-cols-2">
+      <div class="bg-cream p-8">
+        <h3 class="text-xl">Introduce us</h3>
+        <ul class="mt-5 space-y-4">{fit.map((f) => <li class="flex gap-4 leading-relaxed"><span class="mt-3 h-px w-5 shrink-0 bg-brass"></span><span>{f.yes}</span></li>)}</ul>
+      </div>
+      <div class="bg-cream-deep/60 p-8 text-ink-muted">
+        <h3 class="text-xl text-ink">Probably not for them</h3>
+        <ul class="mt-5 space-y-4">{fit.map((f) => <li class="flex gap-4 leading-relaxed"><span class="mt-3 h-px w-5 shrink-0 bg-ink/30"></span><span>{f.no}</span></li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-cream-line bg-cream-deep/50">
+    <div class="container-wide py-20">
+      <div class="max-w-2xl">
+        <p class="eyebrow">What to listen for</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Four things owners say.</h2>
+      </div>
+      <dl class="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+        {signs.map((s) => (
+          <div class="border-t border-cream-line pt-5">
+            <dt class="font-display text-xl text-balance">{s.say}</dt>
+            <dd class="mt-2 leading-relaxed text-ink-muted text-pretty">{s.means}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="container-wide grid gap-12 py-20 lg:grid-cols-12">
+    <div class="lg:col-span-6">
+      <p class="eyebrow">How an introduction works</p>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Four steps. Yours are the first two.</h2>
+      <ol class="mt-8 divide-y divide-cream-line border-y border-cream-line">
+        {steps.map((s, i) => (
+          <li class="grid grid-cols-[3rem_1fr] py-6">
+            <span class="font-display text-xl text-brass">0{i + 1}</span>
+            <div><h3 class="text-lg">{s.title}</h3><p class="mt-1 leading-relaxed text-ink-muted text-pretty">{s.body}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="lg:col-span-6">
+      <div class="rounded-lg border border-cream-line bg-white/50 p-6 sm:p-8 lg:sticky lg:top-28">
+        <p class="eyebrow">Words you can send</p>
+        <div id="intro-text" class="mt-4 space-y-4 leading-relaxed">
+          <p>Hi [owner], meet Arka at Tenorworth in San Diego. He spends two weeks with a med spa finding patients who are due back with no date, and getting new inquiries answered faster. Your team approves every message.</p>
+          <p>Here is what it looks like: <span data-share-link>{SITE.url.replace('https://', '')}/med-spas</span></p>
+          <p>Arka, [owner] runs [med spa] in [city]. I’ll let you two take it from here.</p>
+        </div>
+        <div class="mt-6 flex flex-wrap items-center gap-4 border-t border-cream-line pt-5">
+          <button type="button" id="copy-intro" class="btn-primary" data-event="cta_click" data-source="med_spas_intro_copy">Copy the message</button>
+          <span id="copy-state" class="text-sm text-ink-muted" role="status"></span>
+        </div>
+        <p class="mt-5 text-sm text-ink-muted">Reach {AUTHOR.name} at <a class="link-quiet text-ink" href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.phone && <> or <a class="link-quiet text-ink whitespace-nowrap" href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a></>}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-cream-line bg-cream-deep/50">
+    <div class="container-wide grid gap-12 py-20 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="eyebrow">What owners will ask you</p>
+        <dl class="mt-6 divide-y divide-cream-line border-y border-cream-line">
+          {asks.map((f) => (
+            <div class="py-6"><dt class="font-display text-xl">{f.q}</dt><dd class="mt-2 leading-relaxed text-ink-muted text-pretty">{f.a}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="lg:col-span-5">
+        <p class="eyebrow">Three things we ask of you</p>
+        <ul class="mt-6 space-y-5 border-t border-cream-line pt-6">
+          {please.map((p) => <li class="flex gap-4 leading-relaxed"><span class="mt-3 h-px w-5 shrink-0 bg-brass"></span><span class="text-pretty">{p}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide pt-20">
+    <p class="eyebrow">Pages to share</p>
+    <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Pick the one that fits the conversation.</h2>
+    <p id="tagged-note" class="mt-4 max-w-2xl text-ink-muted text-pretty" hidden>You opened your own link, so every page you open or share from here is credited to you.</p>
+    <ul class="mt-10 grid gap-px overflow-hidden rounded-lg border border-cream-line bg-cream-line sm:grid-cols-2">
+      {pages.map((p) => (
+        <li class="bg-cream">
+          <a href={p.href} class="group block h-full p-7 transition hover:bg-white/60">
+            <span class="font-display text-xl group-hover:text-brass-deep">{p.label}</span>
+            <span class="mt-2 block leading-relaxed text-ink-muted text-pretty">{p.body}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-10 text-ink-muted">Want to talk it through first? <a class="link-quiet text-ink" href={contactHref('med_spas_introductions')} data-event="cta_click" data-source="med_spas_introductions">Book a call with {AUTHOR.name}</a>.</p>
+  </section>
+
+  <script>
+    import { track } from '../../lib/analytics';
+    import { partnerSource } from '../../lib/partner';
+
+    const tag = partnerSource();
+    if (tag) {
+      const share = document.querySelector('[data-share-link]') as HTMLElement;
+      share.textContent = `${share.textContent}?source=${tag}`;
+      (document.getElementById('tagged-note') as HTMLElement).hidden = false;
+    }
+    const state = document.getElementById('copy-state') as HTMLElement;
+    document.getElementById('copy-intro')?.addEventListener('click', async () => {
+      const text = [...document.querySelectorAll('#intro-text p')].map((p) => p.textContent?.trim()).join('\n\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        state.textContent = 'Copied. Fill in the brackets.';
+        track('intro_copied', { source: tag ?? 'med_spas_introductions' });
+      } catch {
+        state.textContent = 'Could not copy. Select the text above instead.';
+      }
+    });
+  </script>
+</BaseLayout>

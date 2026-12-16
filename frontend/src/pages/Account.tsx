@@ -10,8 +10,8 @@ import {
   type Account as A, type AccountStatus, type Touch, type TouchChannel,
 } from '../lib/accounts';
 import {
-  PARTNER_PERSONAS, copyAndOpen, cuDraft, firstName, firstNote, guessAudience, linkedinSearch, mailto, noteDue,
-  partnerDraft, type Audience, type Context, type Draft, type PartnerPersona,
+  PARTNER_PERSONAS, copyAndOpen, cuDraft, firstName, firstNote, guessAudience, instagramOf, isMedSpa, linkedinSearch,
+  mailto, medSpaDraft, noteDue, partnerDraft, type Audience, type Context, type Draft, type PartnerPersona,
 } from '../lib/outreach';
 import { NoteButtons } from '../components/NoteButtons';
 import { AskLookup, LookupPanel } from '../components/Lookup';
@@ -90,7 +90,9 @@ function Detail({ a, people, touches }: { a: A; people: P[]; touches: Touch[] })
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 id="people" className="text-xl">People <span className="text-base text-ink-muted">{people.length}</span></h2>
               <p className="text-xs text-ink-muted">
-                Sequence: note → email in 3 days → founding-client email 8 days later → close 10 days after that.
+                {isMedSpa(a.sector)
+                  ? 'Sequence: Instagram message → email in 3 days → follow-up 8 days later → close 10 days after that.'
+                  : 'Sequence: note → email in 3 days → founding-client email 8 days later → close 10 days after that.'}
               </p>
             </div>
             {people.length === 0 && (
@@ -140,6 +142,7 @@ function Links({ a }: { a: A }) {
   const links = [
     a.website && /^https?:\/\//.test(a.website) && { href: a.website, label: hostOf(a.website) },
     a.linkedin_url && /^https?:\/\//.test(a.linkedin_url) && { href: a.linkedin_url, label: 'LinkedIn' },
+    instagramOf(a.notes) && { href: instagramOf(a.notes), label: 'Instagram' },
     a.phone && { href: `tel:${a.phone.replace(/[^+0-9]/g, '')}`, label: a.phone },
     a.address && { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.address)}`, label: a.address },
   ].filter(Boolean) as { href: string; label: string }[];
@@ -187,7 +190,9 @@ function OpeningLine({ a }: { a: A }) {
             className="field"
             rows={3}
             maxLength={600}
-            placeholder='e.g. "Your careers page has two contact-center openings and a compliance analyst role open at the same time."'
+            placeholder={isMedSpa(a.sector)
+              ? 'Their reply-check result, e.g. "Yours took 5 hours. The quickest took 6 minutes."'
+              : 'e.g. "Your careers page has two contact-center openings and a compliance analyst role open at the same time."'}
             value={line}
             onChange={(e) => setLine(e.target.value)}
           />
@@ -225,8 +230,8 @@ function Person({ a, p, people, lookup, onCompose, onLog }: {
         <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-ink-muted">
           {p.email && <a href={`mailto:${p.email}`} className="hover:text-brass-deep">{p.email}</a>}
           {p.linkedin_url && <a href={p.linkedin_url} target="_blank" rel="noreferrer" className="hover:text-brass-deep">LinkedIn</a>}
-          {!p.email && !p.linkedin_url && <span>No email or LinkedIn yet</span>}
-          {!p.linkedin_url && !lookup && !closed && (
+          {!p.email && !p.linkedin_url && <span>{isMedSpa(a.sector) ? 'No email yet' : 'No email or LinkedIn yet'}</span>}
+          {!p.linkedin_url && !lookup && !closed && !isMedSpa(a.sector) && (
             <AskLookup p={p} company={a.name} className="text-brass-deep hover:underline">Can't find on LinkedIn</AskLookup>
           )}
         </p>
@@ -330,6 +335,8 @@ function readRate(): string {
   try { return localStorage.getItem('tw.foundingRate') || FOUNDING_RATE; } catch { return FOUNDING_RATE; }
 }
 
+const MED_SPA_STEPS: Record<Step, string> = { 1: 'Instagram message', 2: 'Email', 3: 'Follow-up', 4: 'Close' };
+
 const contextFor = (a: A, p: P, rate = FOUNDING_RATE): Context =>
   ({ firstName: firstName(p.name), orgName: a.name, specificLine: a.opening_line, sector: a.sector, foundingRate: rate });
 
@@ -343,10 +350,13 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
   const [email, setEmail] = useState(p.email ?? '');
   const [copied, setCopied] = useState(false);
 
+  const medSpa = a.kind === 'buyer' && isMedSpa(a.sector);
+
   const draft: Draft = useMemo(() => {
     const ctx = contextFor(a, p, rate);
+    if (medSpa) return medSpaDraft(step, ctx, p.name);
     return a.kind === 'partner' ? partnerDraft(step, ctx, persona) : cuDraft(step, ctx, audience);
-  }, [a, p, step, audience, persona, rate]);
+  }, [a, p, step, audience, persona, rate, medSpa]);
 
   const [subject, setSubject] = useState(draft.subject ?? '');
   const [body, setBody] = useState(draft.body);
@@ -354,6 +364,7 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
 
   const isEmail = draft.channel === 'email';
   const over = draft.limit != null && body.length > draft.limit;
+  const instagram = medSpa ? instagramOf(a.notes) : null;
   const linkedinHref = p.linkedin_url || linkedinSearch(p.name, a.name);
 
   function saveRate(v: string) {
@@ -397,7 +408,7 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
         <label className="text-sm">
           <span className="label">Step</span>
           <select className="field w-auto" value={step} onChange={(e) => setStep(Number(e.target.value) as Step)}>
-            {SEQUENCE.map((s) => <option key={s.step} value={s.step}>{s.step}. {s.label}</option>)}
+            {SEQUENCE.map((s) => <option key={s.step} value={s.step}>{s.step}. {medSpa ? MED_SPA_STEPS[s.step] : s.label}</option>)}
           </select>
         </label>
         {a.kind === 'partner' ? (
@@ -407,7 +418,7 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
               {PARTNER_PERSONAS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
             </select>
           </label>
-        ) : (
+        ) : !medSpa && (
           <label className="text-sm">
             <span className="label">Reader</span>
             <select className="field w-auto" value={audience} onChange={(e) => setAudience(e.target.value as Audience)}>
@@ -417,7 +428,7 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
             </select>
           </label>
         )}
-        {a.kind !== 'partner' && step === 3 && (
+        {a.kind !== 'partner' && !medSpa && step === 3 && (
           <label className="text-sm">
             <span className="label">Founding rate</span>
             <input className="field w-32" value={rate} onChange={(e) => saveRate(e.target.value)} />
@@ -427,7 +438,9 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
 
       {!a.opening_line?.trim() && (
         <p className="mt-3 rounded-md border border-brass/50 bg-brass/10 px-3 py-2 text-xs text-brass-deep">
-          No opening line on this account yet. Write it in the box above and save; the template inserts it where the placeholder is.
+          {medSpa
+            ? 'No reply-check result on this account yet. Write it as the opening line above and save; the template inserts it where the placeholder is.'
+            : 'No opening line on this account yet. Write it in the box above and save; the template inserts it where the placeholder is.'}
         </p>
       )}
 
@@ -445,7 +458,7 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
       )}
 
       <div className="mt-3">
-        <label className="label" htmlFor="c-body">{isEmail ? 'Body' : 'Note'}</label>
+        <label className="label" htmlFor="c-body">{isEmail ? 'Body' : medSpa ? 'Message' : 'Note'}</label>
         <textarea id="c-body" className="field font-mono text-xs leading-relaxed" rows={isEmail ? 18 : 6} maxLength={10000} value={body} onChange={(e) => setBody(e.target.value)} />
         <p className={`mt-1 text-xs ${over ? 'font-medium text-brass-deep' : 'text-ink-muted'}`}>
           {body.length}{draft.limit ? ` / ${draft.limit} characters` : ' characters'}
@@ -464,6 +477,10 @@ function Composer({ a, p, initialStep, onClose }: { a: A; p: P; initialStep: Ste
           >
             Open in Mail
           </a>
+        ) : medSpa ? instagram && (
+          <button type="button" className="btn-secondary" onClick={() => copyAndOpen(body, instagram).then(flashCopied)}>
+            Copy message, open their Instagram
+          </button>
         ) : (
           <button type="button" className="btn-secondary" onClick={() => copyAndOpen(body, linkedinHref).then(flashCopied)}>
             {p.linkedin_url ? 'Copy note, open their LinkedIn' : 'Copy note, find them on LinkedIn'}

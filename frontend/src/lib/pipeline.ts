@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
+import { fetchAll } from './fetchAll';
 
 export const STAGES = [
   { id: 'new', label: 'New' },
@@ -41,6 +42,7 @@ export const SECTORS = [
   { id: 'life-sciences', label: 'Life sciences' },
   { id: 'hospitality', label: 'Hospitality' },
   { id: 'insurance', label: 'Insurance' },
+  { id: 'med-spas', label: 'Med spas' },
 ] as const;
 
 // Sources for prospects added by hand. Website leads carry the CTA's source.
@@ -154,14 +156,8 @@ function fail(error: { message: string; code?: string } | null): void {
 export function useProspects() {
   return useQuery({
     queryKey: ['prospects'],
-    queryFn: async () => {
-      const { data, error } = await db()
-        .from('prospects')
-        .select('*')
-        .order('stage_changed_at', { ascending: false });
-      fail(error);
-      return data as Prospect[];
-    },
+    queryFn: () => fetchAll<Prospect>((from, to) =>
+      db().from('prospects').select('*').order('stage_changed_at', { ascending: false }).order('id').range(from, to)),
   });
 }
 
@@ -175,7 +171,8 @@ export function useMetAtOptions() {
       const since = new Date(today.getTime() - 90 * 86_400_000);
       const ymd = (d: Date) => d.toISOString().slice(0, 10);
       const [used, events] = await Promise.all([
-        db().from('prospects').select('met_at').not('met_at', 'is', null),
+        fetchAll<{ met_at: string }>((from, to) =>
+          db().from('prospects').select('met_at').not('met_at', 'is', null).order('id').range(from, to)),
         db()
           .from('field_events')
           .select('title, starts_at')
@@ -184,10 +181,9 @@ export function useMetAtOptions() {
           .eq('cancelled', false)
           .order('starts_at', { ascending: false }),
       ]);
-      fail(used.error);
       fail(events.error);
       const names = [
-        ...(used.data as { met_at: string }[]).map((r) => r.met_at),
+        ...used.map((r) => r.met_at),
         ...(events.data as { title: string }[]).map((r) => r.title),
       ];
       return [...new Set(names)];

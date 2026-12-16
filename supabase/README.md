@@ -259,7 +259,9 @@ to each introduction, as the Client Partner offer promises it:
   Lost. Discovery, Proposal sent and Won are Tenorworth's, because a proposal
   extends the protection and a win starts an account. The trigger refuses
   anything else.
-- A partner's `/pipeline` shows their booking link with a Copy button.
+- A partner's `/pipeline` shows their booking link with a Copy button. The same tag works on any
+  page of the site (`https://tenorworth.com/med-spas?source=partner_<slug>`) and follows the visitor
+  to the booking form.
 
 Adding a partner:
 
@@ -345,6 +347,8 @@ pipeline:
   becomes due two days later. Holds and "Optional second recipient" are left alone, and a due
   date already set is never moved. Security invoker, so a partner's touch schedules nobody the
   partner cannot see.
+- `migrations/20261215220338_med_spas.sql`: adds the `med-spas` sector to the checks on `accounts`
+  and `field_events`, and `instagram_dm` to the touch channels.
 - `migrations/20261207211240_prospect_lookups.sql`: `prospect_lookups`, the "Can't find them"
   queue for contacts the LinkedIn search does not show. Asking (insert) keeps the contact's
   next step on the row and replaces it with "Hold: LinkedIn lookup queued for Claude", which

@@ -12,8 +12,8 @@ Two ways an event leaves the site:
 - **Scripted.** `track(name, params)` from `src/lib/analytics.ts`, used where
   the event depends on runtime state (form outcomes, scroll depth).
 
-Every page view carries `content_group`: `home`, `services`, `insights`,
-`book`, `card` or `other` (set in `BaseLayout.astro`).
+Every page view carries `content_group`: `home`, `services`, `med-spas`,
+`insights`, `book`, `card` or `other` (set in `BaseLayout.astro`).
 
 No event carries a name, email, company or message. Error reasons are short
 codes or the server's generic error string.
@@ -51,6 +51,25 @@ or `book_page`.
 | `card_notes_requested` | `source`, `card_source`, `has_met` |
 | `lead_failed` | `source`, `reason`, `status` |
 
+### Med spas, `/med-spas` and the pages under it (scripted + declarative)
+
+| Event | Parameters |
+|---|---|
+| `cta_click` | `source`: `med_spas_hero_check`, `med_spas_hero`, `med_spas_sprint`, `med_spas_reply_check`, `med_spas_check_done`, `med_spas_footer`, `med_spas_rebooking`, `med_spas_replies_check`, `med_spas_replies`, `med_spas_introductions`, `med_spas_intro_copy` |
+| `reply_check_requested` | `source` (`med_spa_reply_check`, or the partner's tag; also on the lead row), `has_handle` |
+| `intro_copied` | `source` (the partner's tag, or `med_spas_introductions`) |
+| `lead_failed` | `source`, `reason`, `status` |
+
+### Partner links, any page (scripted)
+
+A link ending `?source=partner_<slug>` credits whoever shared it. `src/lib/partner.ts`
+adds the tag to every internal link on the page, so it reaches `/book` and the reply-check
+form however the visitor gets there. It lives in the address only; nothing is stored.
+
+| Event | Parameters |
+|---|---|
+| `partner_visit` | `source` (`partner_<slug>`), once per page opened with a tag |
+
 ### Insights (scripted + declarative)
 
 Article events carry `article_slug`, `article_title`, `industry`,
@@ -63,7 +82,7 @@ Article events carry `article_slug`, `article_title`, `industry`,
 | `article_complete` | `seconds_on_page` | End of the article (before FAQ/sources) enters view |
 | `post_card_click` | `list` (`insights`, `industry_hub`, `related`), `article_slug`, `industry` | Any post card |
 | `industry_hub_click` | `industry`, `placement` (`breadcrumb`, `in_practice`) | Links to `/insights/industry/<sector>` from a post |
-| `service_click` | `industry`, `article_slug` | "See the engagement that fits" |
+| `service_click` | `industry`, `article_slug` | "See the engagement that fits", and the button on a sector hub that has its own page (no slug there) |
 | `source_click` | `article_slug`, `industry`, `link_url` | A cited source |
 
 ## One-time GA admin setup
@@ -78,6 +97,7 @@ Admin → Data display → Events → "Mark as key event":
 - `booking_confirmed` — the real conversion
 - `lead_submitted` — the half-way mark, so funnels have a mid point
 - `card_notes_requested` — the in-person conversion
+- `reply_check_requested` — the med spa conversion
 
 Events only appear in this list after GA has seen them once. Fire them from
 a real browser against the live site (or create them pre-emptively with

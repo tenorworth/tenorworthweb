@@ -102,6 +102,17 @@ Live on HTTPS since 2026-09-07: tenorworth.com (marketing) and app.tenorworth.co
   Site key is `PUBLIC_TURNSTILE_SITE_KEY` in `marketing/.env`; the secret key lives in
   `supabase secrets` as `TURNSTILE_SECRET_KEY`. Turnstile guards `lead` only — `book`
   requires a lead id, which exists only after a passed challenge.
+- **Med spas** (`/med-spas`, `marketing/src/pages/med-spas.astro`): landing page for the fixed-price
+  Rebook and Reply Sprint, with `/med-spas/rebooking` (calculator) and `/med-spas/replies` behind it, and
+  `/med-spas/introductions` (noindex, not in `ROUTES`) to send to people who know owners. Prices and
+  source links sit in `marketing/src/config/medSpas.ts`; the price is repeated in `MED_SPA_INTRO` in
+  `frontend/src/lib/outreach.ts`; change both. The free reply-check form posts to `lead` with source
+  `med_spa_reply_check`. Rules the copy must keep: a fixed fee only, never per patient or booking
+  (B&P Code 650); no AI-made faces, skin or results; patient lists stay in the spa's own software;
+  staff approve every message; say plainly that there is no med spa client yet until there is one.
+- **Partner links**: `?source=partner_<slug>` works on any marketing page. `carryPartner()`
+  (`marketing/src/lib/partner.ts`, run from `BaseLayout`) adds it to every internal link, so it reaches
+  `/book` and the reply-check form; nothing is stored in the browser. Pay terms never go on a page.
 - In-person contact card: `/card` (marketing/src/pages/card.astro, noindex, not in `ROUTES`)
   with "Save contact" → `/arka-bala.vcf` (built from `AUTHOR`/`CARD` in site.ts; nginx serves
   `.vcf` as text/vcard) and a "Send me the notes" form → `lead` function with source `card_qr` /
@@ -151,6 +162,11 @@ Live on HTTPS since 2026-09-07: tenorworth.com (marketing) and app.tenorworth.co
   due two days later; a new batch of primaries needs its due dates set when it is loaded. People
   attach to accounts by company name. Templates mirror `gtm/outreach-templates.md` (gitignored);
   change both together. Schema: `supabase/README.md#accounts-and-touches-apptenorworthcomaccounts`.
+  Med spas (`sector = 'med-spas'`) have their own sequence (`medSpaDraft`, mirrors `gtm/med-spas.md`):
+  touch 1 is an Instagram message, the opening line holds their reply-check result, the Instagram
+  link is read from the account's notes, and they never join the LinkedIn notes list.
+- **List queries page past 1,000 rows** with `fetchAll()` (`frontend/src/lib/fetchAll.ts`): Supabase
+  returns at most 1,000 and does not say so. Any new query that reads a whole table needs it.
 - **LinkedIn lookups** (`src/lib/lookups.ts`, `src/components/Lookup.tsx`): "Can't find them" after
   opening LinkedIn for a note (or "Can't find on LinkedIn" on a person) queues the contact in
   `prospect_lookups` and holds them off the notes list. The local scheduled task `linkedin-lookups`
