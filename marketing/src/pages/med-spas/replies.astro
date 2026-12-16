@@ -2,9 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CTA from '../../components/CTA.astro';
 import MedSpaNav from '../../components/MedSpaNav.astro';
-import { PRICE, SOURCES, usd } from '../../config/medSpas';
+import { SOURCES, SPRINT } from '../../config/medSpas';
 
-// How the inquiry half of the sprint works. The inbox is a drawn example with
+// How the inquiry part of the sprint works. The inbox is a drawn example with
 // invented names, and says so.
 const inbox = [
   {
@@ -38,7 +38,7 @@ const setup = [
 
 const faq = [
   { q: 'Does anything answer patients on its own?', a: 'No. Software drafts, and a person on your team sends. If you already use an out-of-office note, we check that it says when you open.' },
-  { q: 'Why not an AI receptionist?', a: 'It may suit you later. Start by learning how many inquiries you get, where they arrive and how long they wait. Often one shared list and an alert fix most of it, with software you already have.' },
+  { q: 'Why not an AI receptionist?', a: 'It may suit you, and your booking software may already include one. Start by learning how many inquiries you get, where they arrive and how long they wait. Then you will know whether to switch it on, or whether one shared list and an alert are enough.' },
   { q: 'Do we have to tell patients AI was used?', a: 'California requires a notice on AI-written messages about a patient’s health unless a licensed provider has reviewed them. Booking and price messages are treated as administrative. We keep drafts to the second kind, and your staff read every one.' },
   { q: 'What about messages that mention a health condition?', a: 'New inquiries do include them, so we sign a confidentiality agreement before connecting any inbox, and it covers every service that touches the messages.' },
 ];
@@ -129,7 +129,7 @@ const faqSchema = {
         </li>
       ))}
     </ol>
-    <p class="mt-12 text-ink-muted">The other half of the sprint finds <a href="/med-spas/rebooking" class="link-quiet text-ink">patients who are due back with no date</a>.</p>
+    <p class="mt-12 text-ink-muted">The rest of the <a href="/med-spas#sprint" class="link-quiet text-ink">{SPRINT}</a> covers <a href="/med-spas/consults" class="link-quiet text-ink">consultations that never booked</a> and <a href="/med-spas/rebooking" class="link-quiet text-ink">patients who are due back</a>.</p>
   </section>
 
   <section class="container-wide grid gap-10 border-t border-cream-line pt-24 lg:grid-cols-12" aria-labelledby="faq-heading">
@@ -151,7 +151,7 @@ const faqSchema = {
   <CTA
     source="med_spas_replies"
     headline="Find out how long your patients wait."
-    body={`We can measure it before you spend anything. If the answer needs fixing, the two-week sprint is a fixed ${usd(PRICE.intro)} for our ${PRICE.introClients} med spas.`}
+    body="We can measure it before you spend anything. If the answer needs fixing, we will tell you what two weeks would change, and the fixed price for it."
     principal
   />
 </BaseLayout>

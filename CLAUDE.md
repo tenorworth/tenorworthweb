@@ -102,17 +102,19 @@ Live on HTTPS since 2026-09-07: tenorworth.com (marketing) and app.tenorworth.co
   Site key is `PUBLIC_TURNSTILE_SITE_KEY` in `marketing/.env`; the secret key lives in
   `supabase secrets` as `TURNSTILE_SECRET_KEY`. Turnstile guards `lead` only — `book`
   requires a lead id, which exists only after a passed challenge.
-- **Med spas** (`/med-spas`, `marketing/src/pages/med-spas.astro`): landing page for the fixed-price
-  Rebook and Reply Sprint in San Diego, and `/med-spas/bay-area` for the Bay Area. Both are
+- **Med spas** (`/med-spas`, `marketing/src/pages/med-spas.astro`): landing page for the
+  two-week Follow-up Sprint in San Diego, and `/med-spas/bay-area` for the Bay Area. Both are
   `components/MedSpaLanding.astro`; only local copy sits in the page files, so change the offer there. The
   Bay Area county counts are `BAY_AREA_COUNT` in `medSpas.ts` (December 2026, from our own list; the page
-  says we are in San Diego and work on a shared screen). Behind them `/med-spas/rebooking` (calculator) and
-  `/med-spas/replies` serve every area (`?area=bay-area` sends visitors back to the right page), and
-  `/med-spas/introductions` (noindex, not in `ROUTES`) to send to people who know owners. Prices and
-  source links sit in `marketing/src/config/medSpas.ts`; the price is repeated in `MED_SPA_INTRO` in
-  `frontend/src/lib/outreach.ts`; change both. The free reply-check form posts to `lead` with source
+  says we are in San Diego and work on a shared screen). Behind them `/med-spas/consults` (the lead: consultations that
+  never booked), `/med-spas/rebooking` and `/med-spas/replies` serve every area (`?area=bay-area` sends visitors back to the right page), and
+  `/med-spas/introductions` (noindex, not in `ROUTES`) to send to people who know owners. **No
+  price on any page or in the app's messages** (decided 2026-12-16): it is given on the first call, and the
+  figures live in `gtm/med-spas.md`. The free reply-check form posts to `lead` with source
   `med_spa_reply_check`. Rules the copy must keep: a fixed fee only, never per patient or booking
-  (B&P Code 650); no AI-made faces, skin or results; patient lists stay in the spa's own software;
+  (B&P Code 650); no AI-made faces, skin or results; patient lists stay in the spa's own software, and
+  consult notes reach us with numbers instead of names after the agreements are signed and are deleted at
+  the end;
   staff approve every message; say plainly that there is no med spa client yet until there is one.
 - **Partner links**: `?source=partner_<slug>` works on any marketing page. `carryPartner()`
   (`marketing/src/lib/partner.ts`, run from `BaseLayout`) adds it to every internal link, so it reaches

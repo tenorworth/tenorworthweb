@@ -1,0 +1,25 @@
+---
+// Four consults that never booked: what the note says, what kind of reason it is,
+// and who follows up. Brass marks the people, as in ApproveAndSend. The notes are
+// invented, and the pages that use this say so.
+export interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const rows = [
+  { note: 'Wants to wait until after a trip', reason: 'Timing', next: 'Front desk writes, near the date they gave' },
+  { note: 'More than they expected', reason: 'Price', next: 'Front desk sends the cost of each step, from your price list' },
+  { note: 'Worried about bruising', reason: 'A clinical question', next: 'Your nurse or injector answers' },
+  { note: 'Decided against it', reason: 'A no', next: '' },
+];
+---
+<div class={cls} role="table" aria-label="What happens to a consultation that never booked">
+  <div role="row" class="hidden gap-8 pb-3 text-sm text-ink-muted sm:grid sm:grid-cols-[1.1fr_0.8fr_1.3fr]">
+    <span role="columnheader">The note says</span><span role="columnheader">So the reason is</span><span role="columnheader">What happens next</span>
+  </div>
+  {rows.map((r) => (
+    <div role="row" class="grid gap-2 border-t border-cream-line py-5 sm:grid-cols-[1.1fr_0.8fr_1.3fr] sm:items-baseline sm:gap-8">
+      <span role="cell" class="font-display text-lg leading-snug">“{r.note}”</span>
+      <span role="cell" class="text-ink-muted">{r.reason}</span>
+      <span role="cell" class:list={['border-l-2 pl-4 leading-relaxed', r.next ? 'border-brass' : 'border-ink/20 text-ink-muted']}>{r.next || 'Nobody writes. They are left alone'}</span>
+    </div>
+  ))}
+</div>

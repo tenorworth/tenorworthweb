@@ -1,30 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE, AUTHOR, contactHref } from '../../config/site';
-import { PRICE, usd } from '../../config/medSpas';
 
 // Sent to people who know med spa owners: sales reps, trainers, friends. Not in
 // the sitemap and not indexed. Opened on a personal link (?source=partner_<slug>),
-// the links and messages on this page carry that person's tag; names and pay
-// never appear here.
+// the links and messages on this page carry that person's tag; names, pay and
+// the price never appear here.
 const minute = [
-  'Patients come back every few months, and many leave without a date. New ones write on Instagram and wait.',
-  'Tenorworth spends two weeks with the front desk. We find who is due, put every new inquiry in one list, and draft the replies. Staff approve each one and send it from their own system.',
-  `It is a fixed ${usd(PRICE.intro)} for the ${PRICE.introClients} med spas. No subscription, and no fee per patient.`,
+  'People come in for a consultation, say they will think about it, and nobody follows up. The reason is usually in the notes.',
+  'Tenorworth spends two weeks with the front desk. We find who never booked and why, and draft a follow-up for each one. Then we do the same for patients who are due back. Staff approve every message and send it from their own system.',
+  'It is one fixed price, agreed before we start. No subscription, and no fee per patient.',
 ];
 
 const fit = [
   { yes: 'The owner treats patients, or is in the building most days', no: 'A national chain, or a group with its own marketing department' },
   { yes: 'One to three locations', no: 'A surgery center with a full coordinator team' },
-  { yes: 'The front desk also answers Instagram', no: 'A solo esthetician with no injectables or laser' },
-  { yes: 'Pays for booking software and uses half of it', no: 'Already has a recall routine that works' },
+  { yes: 'They do consultations and write notes', no: 'A solo esthetician with no injectables or laser' },
+  { yes: 'Pays for booking software and uses half of it', no: 'Already calls everyone who did not book' },
 ];
 
 const signs = [
+  { say: '“We get plenty of consults. They just don’t book.”', means: 'This is the one. Ask who calls them afterwards, and whether anyone writes down why they left.' },
   { say: '“We’re slammed until New Year and then it goes quiet.”', means: 'The holiday patients come due from late winter. Ask how many have a date.' },
   { say: '“My front desk is also my social media.”', means: 'New inquiries are waiting. A free reply check will show how long.' },
   { say: '“We pay for all this software and nobody uses it.”', means: 'We start with what they have, so they may need nothing new.' },
-  { say: '“I’m trying to hire a coordinator.”', means: 'The gap is real and there is a budget for it.' },
 ];
 
 const steps = [
@@ -35,24 +34,26 @@ const steps = [
 ];
 
 const asks = [
-  { q: 'Is this another AI receptionist?', a: 'No. Nothing talks to patients on its own. Software finds who is due and drafts a message, and a person on their team decides.' },
-  { q: 'Have they done this for a med spa?', a: `Not yet, and please say so. It is why the ${PRICE.introClients} pay ${usd(PRICE.intro)}. ${AUTHOR.name} has spent seventeen years building systems on regulated data in banking and insurance.` },
-  { q: 'Our software already sends reminders.', a: 'Then the first session may show they do not need us. Checking costs them nothing.' },
-  { q: 'Who sees the patient list?', a: 'It stays in their software. The first session is on their screen, with their staff at the keyboard.' },
+  { q: 'Is this another AI receptionist?', a: 'No. Nothing talks to patients on its own. Software reads the consult notes, suggests why someone did not book and drafts a message. A person on their team decides.' },
+  { q: 'What does it cost?', a: `One fixed price. ${AUTHOR.name} gives it on the first call, so please do not guess a figure. The first three med spas pay less, because they let us publish the results.` },
+  { q: 'Have they done this for a med spa?', a: `Not yet, and please say so. ${AUTHOR.name} has spent seventeen years building systems on regulated data in banking and insurance.` },
+  { q: 'Our software already does follow-ups.', a: 'Then the first call may show they do not need us. Checking costs them nothing.' },
+  { q: 'Who sees the patient list?', a: 'It stays in their software. The consult notes reach us with a number in place of each name, after a confidentiality agreement is signed.' },
 ];
 
 const please = [
-  'No promises about results, or how many patients will come back. We do not know until we count.',
+  'No promises about results, or how many people will book. We do not know until we count.',
   'No patient names, photos or stories, even friendly ones.',
   'No customer lists or price sheets from an employer, past or present. An owner you know is welcome. A file is not.',
 ];
 
 const pages = [
-  { href: '/med-spas/bay-area', label: 'The offer, Bay Area', body: 'What the two weeks include, the price, and how it runs on a shared screen.' },
-  { href: '/med-spas', label: 'The offer, San Diego', body: 'The same two weeks and price, in person.' },
-  { href: '/med-spas/rebooking', label: 'Patients due back', body: 'With a calculator. The best one to open together on a phone.' },
+  { href: '/med-spas/bay-area', label: 'The offer, Bay Area', body: 'What the two weeks include, and how it runs on a shared screen.' },
+  { href: '/med-spas', label: 'The offer, San Diego', body: 'The same two weeks, in person.' },
+  { href: '/med-spas/consults', label: 'Unbooked consults', body: 'With a calculator. The best one to open together on a phone.' },
+  { href: '/med-spas/rebooking', label: 'Patients due back', body: 'Who has not been back, with a calculator of its own.' },
   { href: '/med-spas/replies', label: 'New inquiries', body: 'What the front desk would see, and what goes to the nurse.' },
-  { href: '/insights/med-spa-patients-due-back-san-diego', label: 'Do it yourself', body: 'A step-by-step article. Good for an owner who is not ready to talk.', wide: true },
+  { href: '/insights/med-spa-patients-due-back-san-diego', label: 'Do it yourself', body: 'A step-by-step article. Good for an owner who is not ready to talk.' },
 ];
 
 const title = 'If you know med spa owners';
@@ -128,7 +129,7 @@ const description = 'What Tenorworth does for med spas in one minute, who it sui
           </div>
         </fieldset>
         <div id="intro-text" class="mt-5 space-y-4 border-t border-cream-line pt-5 leading-relaxed">
-          <p>Hi [owner], meet Arka at Tenorworth in San Diego. He spends two weeks with a med spa<span data-how>, on a shared screen,</span> finding patients who are due back with no date, and getting new inquiries answered faster. Your team approves every message.</p>
+          <p>Hi [owner], meet Arka at Tenorworth in San Diego. He spends two weeks with a med spa<span data-how>, on a shared screen,</span> following up the consultations that never booked and the patients who are due back. Your team approves every message.</p>
           <p>Here is what it looks like: <span data-share-link>{SITE.url.replace('https://', '')}/med-spas/bay-area</span></p>
           <p>Arka, [owner] runs [med spa] in [city]. I’ll let you two take it from here.</p>
         </div>
@@ -166,7 +167,7 @@ const description = 'What Tenorworth does for med spas in one minute, who it sui
     <p id="tagged-note" class="mt-4 max-w-2xl text-ink-muted text-pretty" hidden>You opened your own link, so every page you open or share from here is credited to you.</p>
     <ul class="mt-10 grid gap-px overflow-hidden rounded-lg border border-cream-line bg-cream-line sm:grid-cols-2">
       {pages.map((p) => (
-        <li class:list={['bg-cream', p.wide && 'sm:col-span-2']}>
+        <li class="bg-cream">
           <a href={p.href} class="group block h-full p-7 transition hover:bg-white/60">
             <span class="font-display text-xl group-hover:text-brass-deep">{p.label}</span>
             <span class="mt-2 block leading-relaxed text-ink-muted text-pretty">{p.body}</span>

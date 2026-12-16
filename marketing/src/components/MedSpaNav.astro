@@ -1,12 +1,12 @@
 ---
-// Moves between the med spa pages. The current page is marked. The rebooking and
-// replies pages serve every area, so a visitor who came from an area page carries
+// Moves between the med spa pages. The current page is marked. The consults, rebooking
+// and replies pages serve every area, so a visitor who came from an area page carries
 // ?area=<slug>, and their links to the offer go back to that page.
 import { MED_SPA_PAGES } from '../config/medSpas';
 export interface Props { current: string }
 const { current } = Astro.props;
 const area = current === '/med-spas/bay-area' ? 'bay-area' : '';
-const shared = (href: string) => href === '/med-spas/rebooking' || href === '/med-spas/replies';
+const shared = (href: string) => href !== '/med-spas' && href !== '/med-spas/bay-area';
 ---
 <nav class="border-b border-cream-line bg-cream" aria-label="Med spa pages">
   <ul class="container-wide flex gap-6 overflow-x-auto text-sm sm:gap-8">
@@ -28,7 +28,7 @@ const shared = (href: string) => href === '/med-spas/rebooking' || href === '/me
     for (const a of document.querySelectorAll<HTMLAnchorElement>('main a[href^="/med-spas"]')) {
       const url = new URL(a.href);
       if (url.pathname === '/med-spas' && url.hash) url.pathname = '/med-spas/bay-area';
-      else if (url.pathname === '/med-spas/rebooking' || url.pathname === '/med-spas/replies') url.searchParams.set('area', area);
+      else if (/^\/med-spas\/(consults|rebooking|replies)$/.test(url.pathname)) url.searchParams.set('area', area);
       a.setAttribute('href', url.pathname + url.search + url.hash);
     }
   }

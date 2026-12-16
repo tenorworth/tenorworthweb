@@ -2,17 +2,17 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CTA from './CTA.astro';
 import Turnstile from './Turnstile.astro';
-import DueBack from './diagrams/DueBack.astro';
+import ConsultReasons from './diagrams/ConsultReasons.astro';
 import ApproveAndSend from './diagrams/ApproveAndSend.astro';
 import MedSpaNav from './MedSpaNav.astro';
 import { SITE, contactHref, functionsUrl } from '../config/site';
-import { PRICE, SOURCES, usd } from '../config/medSpas';
+import { SOURCES, SPRINT } from '../config/medSpas';
 
 // The page med spa owners land on from an Instagram message, an email or a
 // printed reply check: one offer, one free first step. One file for every area,
-// so the offer, the price and the rules cannot drift apart. What changes by area
-// is passed in by the pages (med-spas.astro, med-spas/bay-area.astro). Prices
-// and sources come from config/medSpas.ts.
+// so the offer and the rules cannot drift apart. What changes by area is passed in
+// by the pages (med-spas.astro, med-spas/bay-area.astro). Sources come from
+// config/medSpas.ts. No price on the page: it is given on the first call.
 export interface Props {
   path: string;
   title: string;
@@ -31,7 +31,7 @@ export interface Props {
 }
 const { path, title, description, eyebrow, headline, intro, areaServed, cta, leadSource, withStaff, access, faq: areaFaq } = Astro.props;
 
-// The pages on rebooking and replies are the same for every area. The query tells them
+// The pages on consults, rebooking and replies are the same for every area. The query tells them
 // which overview to send the visitor back to (see MedSpaNav).
 const areaQuery = path === '/med-spas' ? '' : `?area=${path.split('/').pop()}`;
 
@@ -39,47 +39,43 @@ const LABEL_URL = SOURCES.botoxLabel;
 const BENCHMARK_URL = SOURCES.replyTimes;
 
 const deliverables = [
-  { name: 'The overdue list', body: `Everyone treated three to six months ago with no next visit, and every consultation from the last 90 days that never booked. Built in your software, ${withStaff}.` },
-  { name: 'The messages', body: 'Written in your voice. Your team reads them, changes what it likes, and sends them from your own system, only to patients who agreed to receive marketing.' },
-  { name: 'One inquiry list', body: 'Website forms, Instagram messages and missed calls in one place. Each has a drafted reply, and an alert when something has waited ten minutes.' },
-  { name: 'What you already pay for', body: 'Reminders and rebooking prompts, set up properly in the booking software you have. We check what it can do before suggesting anything new.' },
-  { name: 'Before and after', body: 'Reply time, the share of due patients with a date, and visits booked from the list. Measured on day one and again at the end.' },
+  { name: 'The consult list', body: `Every consultation from the last 90 days with no treatment after it, and the reason, taken from your own notes. Software suggests the reason. Someone on your team checks it, ${withStaff}.` },
+  { name: 'A follow-up for each one', body: 'Written in your voice to answer what that person was unsure about. Your team changes what it likes and sends it from your own system. Anyone who said no is left alone.' },
+  { name: 'Patients due back', body: 'Everyone treated three to six months ago with no next visit, listed in your software, with a short message ready to approve.' },
+  { name: 'Inquiries and reminders', body: 'One list of new inquiries, with drafted replies and an alert after ten minutes. Reminders that reach people. Set up in the software you already pay for, and if that includes AI for phones or charting, we tell you whether it is worth switching on.' },
+  { name: 'Before and after', body: 'Consults that became treatments, visits completed and reply time. We count on day one and again at the end, and show your front desk how to keep counting.' },
 ];
 
 const limits = [
   { title: 'Nothing sends itself', body: 'Every message is a draft until someone on your team approves it.' },
-  { title: 'No medical answers', body: 'Drafts cover booking, prices and reminders. A question about a treatment, a reaction or a medicine goes to your nurse.' },
+  { title: 'No medical answers', body: 'Drafts cover booking, prices and timing. A question about a treatment, a reaction or a medicine goes to your nurse.' },
   { title: 'No invented faces or results', body: 'No AI-made skin, patients or before-and-after pictures, in anything we make for you.' },
   { title: 'No fee per patient', body: 'California restricts payment for patient referrals. Our price is fixed, and it does not move with how many people book.' },
   { title: 'Agreements before access', body: access },
-  { title: 'Your list stays yours', body: 'The patient list stays in your software. We do not keep a copy or use it for anyone else.' },
+  { title: 'Names stay with you', body: 'The patient list stays in your software. Consult notes reach us with a number in place of each name, and we delete them when the sprint ends.' },
 ];
 
 const faq = [
-  { q: 'Have you done this for a med spa before?', a: `Not yet. That is why the ${PRICE.introClients} clients pay ${usd(PRICE.intro)}, in exchange for permission to publish the before-and-after numbers. The background behind it is seventeen years of building systems on regulated data in banking, health insurance and specialty insurance.` },
-  { q: 'Our booking software already sends reminders. Why would we need this?', a: 'You may not. The first thing we check is whether the reminders you have are switched on and reaching people. If the overdue list turns out to be short, we will say so, and you will not need the sprint.' },
-  { q: 'Is this an AI receptionist?', a: 'No. Nothing answers your phone or talks to patients on its own. Software finds who is due and drafts a message. A person on your team decides what is sent.' },
+  { q: 'What does it cost?', a: 'One fixed price. You hear it on the first call, and it is in writing before any work starts. There is no subscription, and nothing depends on how many people book.' },
+  { q: 'Have you done this for a med spa before?', a: 'Not yet. That is why our first three med spas pay less, in exchange for permission to publish the before-and-after numbers. The background behind it is seventeen years of building systems on regulated data in banking, health insurance and specialty insurance.' },
+  { q: 'Where is AI used, and where is it not?', a: 'It reads consult notes to suggest why someone did not book, and it drafts messages. Finding who is due back needs no AI: it is a report your software can probably run already. Nothing answers your phone or talks to patients on its own.' },
+  { q: 'What if our consult notes are thin?', a: 'We will see that on the first day. The list is then a short call sheet for the person who did the consultation, and we agree one line your team can write next time.' },
+  { q: 'Our booking software already does follow-ups. Why would we need this?', a: 'You may not. The first thing we check is whether the follow-ups you have are switched on and reaching people. If nearly everyone who came in has booked, we will say so, and you will not need the sprint.' },
   { q: 'What do you need from my staff?', a: 'Someone who knows your booking software for the first session, and someone to approve the drafts. We agree those times before we start, around your clinic hours.' },
-  { q: 'What happens after two weeks?', a: 'You keep everything: the list, the messages and the settings. If you would like it run for you each month, we will quote that once the sprint has worked. There is no subscription to cancel.' },
+  { q: 'What happens after two weeks?', a: 'You keep everything: the lists, the messages and the settings. If you would like it run for you each month, we will quote that once the sprint has worked. There is no subscription to cancel.' },
   ...areaFaq,
 ];
 
 const service = {
   '@context': 'https://schema.org',
   '@type': 'Service',
-  name: 'Rebook and Reply Sprint',
-  serviceType: 'Patient rebooking and inquiry response for med spas',
+  name: SPRINT,
+  serviceType: 'Consultation follow-up, patient rebooking and inquiry response for med spas',
   description,
   url: `${SITE.url}${path}`,
   provider: { '@type': 'ProfessionalService', name: SITE.name, url: SITE.url },
   areaServed,
   audience: { '@type': 'BusinessAudience', audienceType: 'Independent medical spas' },
-  offers: {
-    '@type': 'Offer',
-    price: PRICE.standard,
-    priceCurrency: 'USD',
-    description: `${usd(PRICE.intro)} for the ${PRICE.introClients} clients.`,
-  },
 };
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -110,33 +106,42 @@ const fieldClass =
         {intro}
       </p>
       <div class="mt-10 flex flex-wrap gap-3">
-        <a href="#reply-check" class="btn-primary" data-event="cta_click" data-source={`${cta}_hero_check`}>Get a free reply check</a>
-        <a href={contactHref(`${cta}_hero`)} class="btn-secondary" data-event="cta_click" data-source={`${cta}_hero`}>Book a call</a>
+        <a href={contactHref(`${cta}_hero`)} class="btn-primary" data-event="cta_click" data-source={`${cta}_hero`}>Book a call</a>
+        <a href="#reply-check" class="btn-secondary" data-event="cta_click" data-source={`${cta}_hero_check`}>Get a free reply check</a>
       </div>
     </div>
   </section>
 
   <slot name="area" />
 
-  <!-- Two leaks -->
+  <!-- Three leaks -->
   <section class="container-wide py-24">
     <div class="max-w-2xl">
       <p class="eyebrow">Where bookings go missing</p>
-      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Two questions worth asking your front desk tomorrow.</h2>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Three questions worth asking your front desk tomorrow.</h2>
     </div>
-    <div class="mt-12 grid gap-px overflow-hidden rounded-lg border border-cream-line bg-cream-line md:grid-cols-2">
-      <article class="flex flex-col bg-cream p-8 sm:p-10">
+    <div class="mt-12 grid gap-px overflow-hidden rounded-lg border border-cream-line bg-cream-line lg:grid-cols-3">
+      <article class="flex flex-col bg-cream p-8">
         <span class="font-display text-2xl text-brass">01</span>
+        <h3 class="mt-4 text-2xl text-balance">Who came in for a consultation and never booked?</h3>
+        <p class="mt-4 mb-6 leading-relaxed text-ink-muted text-pretty">
+          They found you, made time and sat down with your team. Then they said they would think
+          about it. The reason is often in the notes, where no report can sort by it.
+        </p>
+        <p class="mt-auto border-t border-cream-line pt-5 text-sm leading-relaxed text-ink-muted"><span class="font-medium text-ink">Try it yourself.</span> List the last 90 days of consultations with no treatment after them. Write down why, if anyone knows. <a href={`/med-spas/consults${areaQuery}`} class="link-quiet text-ink">See how we work that list</a>.</p>
+      </article>
+      <article class="flex flex-col bg-cream p-8">
+        <span class="font-display text-2xl text-brass">02</span>
         <h3 class="mt-4 text-2xl text-balance">Who is due back with nothing booked?</h3>
         <p class="mt-4 mb-6 leading-relaxed text-ink-muted text-pretty">
           The label for Botox Cosmetic puts its effect on frown lines at about three to four
           months. Everyone treated in your busy season comes due early in the new year, whether
           or not somebody called them.
         </p>
-        <p class="mt-auto border-t border-cream-line pt-5 text-sm leading-relaxed text-ink-muted"><span class="font-medium text-ink">Try it yourself.</span> In your booking software, list everyone treated three to four months ago with no future visit. <a href={`/med-spas/rebooking${areaQuery}`} class="link-quiet text-ink">See how we work that list</a>.</p>
+        <p class="mt-auto border-t border-cream-line pt-5 text-sm leading-relaxed text-ink-muted"><span class="font-medium text-ink">Try it yourself.</span> In your booking software, list everyone treated three to four months ago with no future visit. <a href={`/med-spas/rebooking${areaQuery}`} class="link-quiet text-ink">See the calculator</a>.</p>
       </article>
-      <article class="flex flex-col bg-cream p-8 sm:p-10">
-        <span class="font-display text-2xl text-brass">02</span>
+      <article class="flex flex-col bg-cream p-8">
+        <span class="font-display text-2xl text-brass">03</span>
         <h3 class="mt-4 text-2xl text-balance">How long does a new patient wait for an answer?</h3>
         <p class="mt-4 mb-6 leading-relaxed text-ink-muted text-pretty">
           When everyone is with a patient, an Instagram message waits. A 2026 study of more than
@@ -146,14 +151,14 @@ const fieldClass =
         <p class="mt-auto border-t border-cream-line pt-5 text-sm leading-relaxed text-ink-muted"><span class="font-medium text-ink">Try it yourself.</span> Open your last ten Instagram inquiries and note how long each one waited. <a href={`/med-spas/replies${areaQuery}`} class="link-quiet text-ink">See how the replies work</a>.</p>
       </article>
     </div>
-    <div class="mt-12 rounded-lg border border-cream-line bg-cream-deep/40 p-6 sm:p-10">
-      <p class="eyebrow">When a busy season comes due</p>
-      <DueBack class="mt-6" />
-      <p class="mt-4 text-sm text-ink-muted text-pretty">
-        Shown at three to four months. The right interval depends on the treatment and the patient.
-        Sources: <a href={LABEL_URL} rel="noopener nofollow" target="_blank" class="link-quiet">Botox Cosmetic prescribing information</a>.
-        Reply times: <a href={BENCHMARK_URL} rel="noopener nofollow" target="_blank" class="link-quiet">CorralData’s 2026 benchmark, published by AmSpa</a>. CorralData sells reporting software to med spas.
-      </p>
+    <p class="mt-5 text-sm text-ink-muted text-pretty">
+      Sources: <a href={LABEL_URL} rel="noopener nofollow" target="_blank" class="link-quiet">Botox Cosmetic prescribing information</a>.
+      Reply times: <a href={BENCHMARK_URL} rel="noopener nofollow" target="_blank" class="link-quiet">CorralData’s 2026 benchmark, published by AmSpa</a>. CorralData sells reporting software to med spas.
+    </p>
+    <div class="mt-14 rounded-lg border border-cream-line bg-cream-deep/40 p-6 sm:p-10">
+      <p class="eyebrow">What the note says decides who writes</p>
+      <ConsultReasons class="mt-6" />
+      <p class="mt-5 text-sm text-ink-muted text-pretty">A drawn example. The notes are invented.</p>
     </div>
   </section>
 
@@ -162,13 +167,14 @@ const fieldClass =
     <div class="container-wide grid gap-12 py-24 lg:grid-cols-12">
       <div class="lg:col-span-5">
         <div class="lg:sticky lg:top-28">
-          <p class="eyebrow">The Rebook and Reply Sprint</p>
+          <p class="eyebrow">The {SPRINT}</p>
           <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Two weeks. Five things in place at the end.</h2>
           <div class="mt-8 rounded-lg border border-cream-line bg-cream p-8">
-            <p class="font-display text-5xl">{usd(PRICE.intro)}</p>
-            <p class="mt-3 leading-relaxed text-ink-muted text-pretty">
-              Fixed price for our {PRICE.introClients} med spas, in exchange for permission to publish
-              the before-and-after numbers. {usd(PRICE.standard)} after that.
+            <p class="font-display text-3xl text-balance">One fixed price, agreed before we start.</p>
+            <p class="mt-4 leading-relaxed text-ink-muted text-pretty">
+              You hear it on the first call. No subscription, and no fee per patient. Our first
+              three med spas pay less, in exchange for permission to publish the before-and-after
+              numbers.
             </p>
             <p class="mt-5 border-t border-cream-line pt-5 text-sm leading-relaxed text-ink-muted">Half to start, half when all five are delivered.</p>
             <a href={contactHref(`${cta}_sprint`)} class="btn-primary mt-6" data-event="cta_click" data-source={`${cta}_sprint`}>Book a call</a>
@@ -297,8 +303,8 @@ const fieldClass =
 
   <CTA
     source={`${cta}_footer`}
-    headline="Bring one number: patients due back with no date."
-    body="Thirty minutes. If the number is small, we will say you do not need us. If it is not, we will tell you what two weeks would change."
+    headline="Bring one number: consultations that never booked."
+    body="Thirty minutes. Count the last 90 days before we talk. If nearly everyone booked, we will say you do not need us. If not, we will tell you what two weeks would change."
     principal
   />
 

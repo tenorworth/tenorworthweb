@@ -55,7 +55,7 @@ or `book_page`.
 
 | Event | Parameters |
 |---|---|
-| `cta_click` | `source`: `med_spas_hero_check`, `med_spas_hero`, `med_spas_sprint`, `med_spas_reply_check`, `med_spas_check_done`, `med_spas_footer`, `med_spas_rebooking`, `med_spas_replies_check`, `med_spas_replies`, `med_spas_introductions`, `med_spas_intro_copy`. The Bay Area page uses the first six with `med_spas_bay_area_` in place of `med_spas_` |
+| `cta_click` | `source`: `med_spas_hero_check`, `med_spas_hero`, `med_spas_sprint`, `med_spas_reply_check`, `med_spas_check_done`, `med_spas_footer`, `med_spas_consults_calculator`, `med_spas_consults`, `med_spas_rebooking`, `med_spas_replies_check`, `med_spas_replies`, `med_spas_introductions`, `med_spas_intro_copy`. The Bay Area page uses the first six with `med_spas_bay_area_` in place of `med_spas_` |
 | `reply_check_requested` | `source` (`med_spa_reply_check`, `med_spa_reply_check_bay_area`, or the partner's tag; also on the lead row), `has_handle` |
 | `intro_copied` | `source` (the partner's tag, or `med_spas_introductions`) |
 | `lead_failed` | `source`, `reason`, `status` |

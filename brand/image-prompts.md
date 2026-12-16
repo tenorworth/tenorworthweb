@@ -103,9 +103,9 @@ closed treatment-room door out of focus. No syringes, no products, no faces, no 
 + style suffix.
 
 **Strip:**
-- Problem: "Patients come due every three or four months and leave without a date. New inquiries wait until someone is free."
-- Deployed: "A list of who is due back and one list of open inquiries, each with a drafted message. Your team approves, your own system sends."
-- Measure: "Share of due patients with a date booked. Minutes to first reply."
+- Problem: "People come in for a consultation, say they will think about it, and never hear back. Patients come due and leave without a date."
+- Deployed: "A list of consultations that never booked, with the reason from your own notes and a drafted follow-up. Your team approves, your own system sends."
+- Measure: "Consultations that became treatments. Visits completed, not only booked."
 
 `marketing/src/assets/blog/med-spa-front-desk-san-diego.jpg` is a brand-token illustration of
 the idea (a full season, then mostly empty return dates). It can stay; if a photograph replaces

@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CTA from '../../components/CTA.astro';
+import MedSpaCalculator from '../../components/MedSpaCalculator.astro';
 import MedSpaNav from '../../components/MedSpaNav.astro';
-import { PRICE, SOURCES, usd } from '../../config/medSpas';
+import DueBack from '../../components/diagrams/DueBack.astro';
+import { SOURCES, SPRINT, usd } from '../../config/medSpas';
 
 // How the overdue-patient half of the sprint works, for an owner or manager who
-// wants the detail before a call. The calculator runs in the browser and sends
-// nothing anywhere.
+// wants the detail before a call.
 const VISIT = 527; // average visit, AmSpa article (SOURCES.visitValue)
 
 const reasons = [
@@ -20,7 +21,7 @@ const days = [
   { when: 'Days 2 and 3', title: 'Clean the list', body: 'Out come patients who opted out of marketing, anyone your clinical team says should not be contacted, and people who already have a visit under another name.' },
   { when: 'Days 4 and 5', title: 'Write the messages', body: 'Three short versions in your voice. Your team edits them. Your clinical lead decides the interval for each treatment.' },
   { when: 'Days 6 to 9', title: 'Approve and send', body: 'Small batches, from your own system, after someone on your team has read them. Replies go to a person, the same day.' },
-  { when: 'Day 10', title: 'Count again', body: 'The same question as day one, next to the first answer. Then a weekly routine your front desk can run without us.' },
+  { when: 'Day 10', title: 'Count again', body: 'The same question as day one, next to the first answer. We count visits completed as well as dates booked. Then a weekly routine your front desk can run without us.' },
 ];
 
 const faq = [
@@ -39,9 +40,6 @@ const faqSchema = {
   '@type': 'FAQPage',
   mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
-const inputClass =
-  'w-full rounded-md border border-cream-line bg-white/60 px-4 py-3 text-lg tabular-nums text-ink ' +
-  'transition focus:border-brass focus:outline-none focus:ring-2 focus:ring-brass/40';
 ---
 <BaseLayout title={title} description={description}>
   <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
@@ -76,60 +74,41 @@ const inputClass =
     </div>
   </section>
 
-  <!-- Calculator -->
-  <section id="calculator" class="scroll-mt-16 bg-ink text-cream">
-    <div class="container-wide grid gap-12 py-24 lg:grid-cols-12">
-      <div class="lg:col-span-5">
-        <p class="eyebrow text-brass">Try your own numbers</p>
-        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">What are the empty dates worth?</h2>
-        <p class="mt-6 leading-relaxed text-cream/75 text-pretty">
-          Two of these you can read off your booking software in five minutes. The last is a guess,
-          so move it and see how much the answer depends on it.
-        </p>
-        <p class="mt-6 text-sm leading-relaxed text-cream/60 text-pretty">
-          This is arithmetic on what you type, not a forecast. It shows revenue, not profit. Nothing
-          you enter leaves this page. The starting visit value of {usd(VISIT)} is an industry average
-          <a href={SOURCES.visitValue} rel="noopener nofollow" target="_blank" class="underline decoration-brass underline-offset-4 hover:text-brass">published by AmSpa</a>,
-          from a company that sells marketing software. Use your own.
-        </p>
-      </div>
-      <div class="lg:col-span-7">
-        <div id="calc" class="rounded-lg bg-cream p-6 text-ink sm:p-10">
-          <div class="grid gap-6 sm:grid-cols-3">
-            <label class="grid content-between gap-2 text-sm font-medium">
-              <span>Patients treated three to four months ago</span>
-              <input id="c-treated" class={inputClass} type="number" inputmode="numeric" min="0" max="100000" value="200" />
-            </label>
-            <label class="grid content-between gap-2 text-sm font-medium">
-              <span>Of those, how many have a next visit booked</span>
-              <input id="c-booked" class={inputClass} type="number" inputmode="numeric" min="0" max="100000" value="80" />
-            </label>
-            <label class="grid content-between gap-2 text-sm font-medium">
-              <span>Average visit, in dollars</span>
-              <input id="c-visit" class={inputClass} type="number" inputmode="numeric" min="0" max="100000" value={VISIT} />
-            </label>
-          </div>
-          <label class="mt-8 block text-sm font-medium">
-            <span class="flex justify-between gap-4"><span>Share who come back once someone asks</span><output id="c-share-out" class="tabular-nums">20%</output></span>
-            <input id="c-share" class="mt-3 w-full accent-brass-deep" type="range" min="5" max="60" step="5" value="20" />
-          </label>
-          <div class="mt-8 grid gap-6 border-t border-cream-line pt-8 sm:grid-cols-3" aria-live="polite">
-            <div><p class="font-display text-4xl tabular-nums" id="r-gap">120</p><p class="mt-1 text-sm text-ink-muted">patients with no date</p></div>
-            <div><p class="font-display text-4xl tabular-nums" id="r-back">24</p><p class="mt-1 text-sm text-ink-muted">come back, at that share</p></div>
-            <div><p class="font-display text-4xl tabular-nums" id="r-value">$12,648</p><p class="mt-1 text-sm text-ink-muted">in visits</p></div>
-          </div>
-          <p id="r-note" class="mt-6 text-sm leading-relaxed text-ink-muted text-pretty"></p>
-        </div>
-      </div>
+  <section class="container-wide pb-24">
+    <div class="rounded-lg border border-cream-line bg-cream-deep/40 p-6 sm:p-10">
+      <p class="eyebrow">When a busy season comes due</p>
+      <DueBack class="mt-6" />
+      <p class="mt-4 text-sm text-ink-muted text-pretty">
+        Shown at three to four months, the interval on the <a href={SOURCES.botoxLabel} rel="noopener nofollow" target="_blank" class="link-quiet">Botox Cosmetic label</a>.
+        The right one depends on the treatment and the patient.
+      </p>
     </div>
   </section>
+
+  <MedSpaCalculator
+    heading="What are the empty dates worth?"
+    body="Two of these you can read off your booking software in five minutes. The last is a guess, so move it and see how much the answer depends on it."
+    labels={{
+      total: 'Patients treated three to four months ago', booked: 'Of those, how many have a next visit booked', value: 'Average visit, in dollars',
+      share: 'Share who come back once someone asks', gap: 'patients with no date', back: 'come back, at that share', worth: 'in visits',
+    }}
+    start={{ total: 200, booked: 80, value: VISIT, share: 20 }}
+    notes={{
+      empty: 'Enter how many patients you treated three to four months ago.',
+      over: 'More booked than treated, so we have counted everyone as booked. Check the two numbers.',
+      small: 'Most of your patients already have a date. You probably do not need help with this.',
+      gap: '{n} in every 100 left without a date.',
+    }}
+  >The starting visit value of {usd(VISIT)} is an industry average
+    <a href={SOURCES.visitValue} rel="noopener nofollow" target="_blank" class="underline decoration-brass underline-offset-4 hover:text-brass">published by AmSpa</a>,
+    from a company that sells marketing software. Use your own.</MedSpaCalculator>
 
   <section class="container-wide grid gap-12 py-24 lg:grid-cols-12">
     <div class="lg:col-span-4">
       <div class="lg:sticky lg:top-28">
         <p class="eyebrow">Ten working days</p>
         <h2 class="mt-4 text-3xl text-balance sm:text-4xl">What happens, and who does it.</h2>
-        <p class="mt-5 leading-relaxed text-ink-muted text-pretty">This is the patient half of the <a href="/med-spas#sprint" class="link-quiet text-ink">Rebook and Reply Sprint</a>. The <a href="/med-spas/replies" class="link-quiet text-ink">inquiry half</a> runs alongside it.</p>
+        <p class="mt-5 leading-relaxed text-ink-muted text-pretty">This is one part of the <a href="/med-spas#sprint" class="link-quiet text-ink">{SPRINT}</a>. <a href="/med-spas/consults" class="link-quiet text-ink">Unbooked consults</a> come first, and <a href="/med-spas/replies" class="link-quiet text-ink">new inquiries</a> run alongside.</p>
       </div>
     </div>
     <ol class="divide-y divide-cream-line border-y border-cream-line lg:col-span-8">
@@ -145,7 +124,21 @@ const inputClass =
     </ol>
   </section>
 
-  <section class="border-y border-cream-line bg-cream-deep/50">
+  <section class="bg-ink text-cream">
+    <div class="container-wide grid gap-10 py-20 lg:grid-cols-12">
+      <p class="font-display text-3xl leading-snug text-balance sm:text-4xl lg:col-span-7">
+        A date is not a visit. Appointments rebooked once were cancelled 37% of the time. For
+        guests rebooked twice or more, it was 4%.
+      </p>
+      <p class="self-end text-sm leading-relaxed text-cream/65 text-pretty lg:col-span-5">
+        From <a href={SOURCES.rebookCancels} rel="noopener nofollow" target="_blank" class="underline decoration-brass underline-offset-4 hover:text-brass">Zenoti’s 2026 benchmark</a>
+        of med spas on its own booking software, for 2025. So we count the patients who came in, not
+        only the ones who booked.
+      </p>
+    </div>
+  </section>
+
+  <section class="border-b border-cream-line bg-cream-deep/50">
     <div class="container-wide grid gap-12 py-24 lg:grid-cols-2">
       <div>
         <p class="eyebrow">What a message looks like</p>
@@ -191,33 +184,7 @@ const inputClass =
   <CTA
     source="med_spas_rebooking"
     headline="Let’s count them together."
-    body={`Thirty minutes at your screen or on a call. If there is a gap worth closing, the sprint is a fixed ${usd(PRICE.intro)} for our ${PRICE.introClients} med spas. If there is not, you will have checked.`}
+    body="Thirty minutes at your screen or on a call. If there is a gap worth closing, we will tell you what two weeks would change, and the fixed price for it. If there is not, you will have checked."
     principal
   />
-
-  <script>
-    const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-    const num = (id: string) => Math.max(0, Math.floor(Number(el<HTMLInputElement>(id).value) || 0));
-    const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
-
-    function update() {
-      const treated = num('c-treated');
-      const booked = Math.min(num('c-booked'), treated);
-      const visit = num('c-visit');
-      const share = Number(el<HTMLInputElement>('c-share').value);
-      const gap = treated - booked;
-      const back = Math.round((gap * share) / 100);
-      el('c-share-out').textContent = `${share}%`;
-      el('r-gap').textContent = fmt(gap);
-      el('r-back').textContent = fmt(back);
-      el('r-value').textContent = '$' + fmt(back * visit);
-      el('r-note').textContent =
-        treated === 0 ? 'Enter how many patients you treated three to four months ago.'
-        : num('c-booked') > treated ? 'More booked than treated, so we have counted everyone as booked. Check the two numbers.'
-        : gap / treated < 0.15 ? 'Most of your patients already have a date. You probably do not need help with this.'
-        : `${Math.round((gap / treated) * 100)} in every 100 left without a date.`;
-    }
-    for (const id of ['c-treated', 'c-booked', 'c-visit', 'c-share']) el(id).addEventListener('input', update);
-    update();
-  </script>
 </BaseLayout>

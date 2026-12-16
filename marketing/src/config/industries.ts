@@ -112,9 +112,9 @@ export const INDUSTRIES: Record<IndustryId, Industry> = {
     region: 'California',
     cities: ['San Diego', 'Los Angeles', 'San Francisco', 'San Jose'],
     reach: 'In person in San Diego. On a shared screen everywhere else in the state, from the Bay Area to Orange County.',
-    problem: 'Patients come due every three or four months and leave without a date. New inquiries wait until someone is free.',
-    deployed: 'A list of who is due back and one list of open inquiries, each with a drafted message. Your team approves, your own system sends.',
-    measure: 'Share of due patients with a date booked. Minutes to first reply.',
+    problem: 'People come in for a consultation, say they will think about it, and never hear back. Patients come due and leave without a date.',
+    deployed: 'A list of consultations that never booked, with the reason from your own notes and a drafted follow-up. Your team approves, your own system sends.',
+    measure: 'Consultations that became treatments. Visits completed, not only booked.',
     service: '/med-spas',
     servicePages: [
       { href: '/med-spas', label: 'San Diego med spas' },

@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CTA from '../../components/CTA.astro';
+import MedSpaCalculator from '../../components/MedSpaCalculator.astro';
+import MedSpaNav from '../../components/MedSpaNav.astro';
+import { SOURCES, SPRINT } from '../../config/medSpas';
+
+// How the lead part of the sprint works: consultations that never became a
+// treatment. The list is a drawn example with invented names, and says so.
+const reasons = [
+  { title: 'A maybe has no owner', body: 'A patient who books goes on the calendar. A patient who says no is finished. “I’ll think about it” goes nowhere, and the next person is already waiting.' },
+  { title: 'The reason is a sentence', body: 'It sits in a note, in the words of whoever did the consultation. Software can list who did not book. It rarely tells you why, so every one of them looks the same.' },
+  { title: 'Following up feels like selling', body: 'Good injectors dislike chasing people. Answering the question someone left with is a different message, and an easier one to send.' },
+];
+
+const list = [
+  {
+    when: 'Seen 3 weeks ago', who: 'Dana', note: 'Liked the plan. Wants to wait until after her trip in March.',
+    tag: 'Timing', draft: 'Hi Dana, it’s Maria at the front desk. You said March would suit you better. Shall I hold a time for the week you’re back?',
+    rule: 'Held until late February, then approved and sent by your front desk.',
+  },
+  {
+    when: 'Seen 12 days ago', who: 'Lee', note: 'More than expected. Asked if it could be split over two visits.',
+    tag: 'Price', draft: 'Hi Lee, it’s Maria at the front desk. You asked about splitting it over two visits. You can, and I can send you the cost of each one. Would that help?',
+    rule: 'From your price list. No discount is offered unless you have set one.',
+  },
+  {
+    when: 'Seen 5 weeks ago', who: 'Renee', note: 'Worried about bruising before her sister’s wedding.',
+    tag: 'For the injector', draft: '',
+    rule: 'A clinical question. Nothing is drafted. The person who saw her gets a reminder to call.',
+  },
+  {
+    when: 'Seen 2 weeks ago', who: 'Chris', note: 'Decided it isn’t for him.',
+    tag: 'Closed', draft: '',
+    rule: 'He said no. Nobody writes to him, and he comes off the list.',
+  },
+];
+
+const days = [
+  { when: 'Before day 1', title: 'Sign first', body: 'A confidentiality agreement, and a HIPAA agreement where one applies. Any service that reads the notes is covered by them.' },
+  { when: 'Day 1', title: 'Count together', body: 'In your booking software, with your staff at the keyboard. How many consultations in the last 90 days, and how many led to a treatment. If nearly all did, we stop there.' },
+  { when: 'Days 2 and 3', title: 'Read the notes', body: 'Your team sends the notes with a number in place of each name. Software suggests a reason for each one. Someone who knows the patients checks every line.' },
+  { when: 'Days 4 and 5', title: 'Write the follow-ups', body: 'In your voice, to fit the reason. Your team edits them. Clinical questions go to the person who did the consultation.' },
+  { when: 'Days 6 to 9', title: 'Approve and send', body: 'Small batches, from your own system, after someone on your team has read them. Some will be a phone call, because not everyone agreed to texts.' },
+  { when: 'Day 10', title: 'Count again', body: 'Who booked, who came in, and which reasons came up most. Then a short weekly routine your front desk can run without us.' },
+];
+
+const faq = [
+  { q: 'Who reads our consult notes?', a: 'Your staff, one person at Tenorworth, and the AI service that suggests the reasons. Names are replaced with numbers before the notes reach us. The agreements are signed first, and we delete our copy when the sprint ends.' },
+  { q: 'What if nobody wrote down why?', a: 'Then we will know on day one. The list becomes a short call sheet for the person who did the consultation, and we agree one line your team can write from now on.' },
+  { q: 'Will people feel pushed?', a: 'One message, about the thing they asked. No countdowns. Anyone who said no, or does not answer, is left alone.' },
+  { q: 'Can we text everyone on the list?', a: 'No. Marketing texts need the person’s prior written consent. Where there is none, your team calls, or mentions it the next time they are in touch.' },
+  { q: 'Will AI tell patients what treatment to have?', a: 'No. It sorts notes and drafts messages about timing, prices and booking. Anything about a treatment or a worry goes to your licensed team.' },
+];
+
+const title = 'Follow up med spa consultations that never booked';
+const description =
+  'How a med spa can find consultations that never became treatments, see why from its own notes, and follow up with a message the team approves. With a calculator.';
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<BaseLayout title={title} description={description}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  <MedSpaNav current="/med-spas/consults" />
+
+  <section class="bg-grid-paper border-b border-cream-line">
+    <div class="container-wide py-20 sm:py-24">
+      <p class="eyebrow">Unbooked consults</p>
+      <h1 class="mt-6 max-w-4xl text-4xl leading-[1.08] text-balance sm:text-6xl">
+        “Let me think about it.” Then nobody asked what they thought.
+      </h1>
+      <p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted text-pretty">
+        These people found you, made time and met your team. This page shows how to find the ones
+        who never booked, why they left, and what to say to them.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="#calculator" class="btn-primary" data-event="cta_click" data-source="med_spas_consults_calculator">Try your own numbers</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide py-24">
+    <div class="max-w-2xl">
+      <p class="eyebrow">Why it happens</p>
+      <h2 class="mt-4 text-3xl text-balance sm:text-4xl">A yes gets an appointment. A maybe gets forgotten.</h2>
+    </div>
+    <div class="mt-12 grid gap-10 md:grid-cols-3">
+      {reasons.map((r) => (
+        <div>
+          <div class="rule-brass mb-4"></div>
+          <h3 class="text-xl">{r.title}</h3>
+          <p class="mt-3 leading-relaxed text-ink-muted text-pretty">{r.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-y border-cream-line bg-cream-deep/50">
+    <div class="container-wide py-24">
+      <div class="max-w-2xl">
+        <p class="eyebrow">The consult list</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">What your team would see.</h2>
+        <p class="mt-5 leading-relaxed text-ink-muted text-pretty">A drawn example. The names, notes and dates are invented. Names appear only in your own software.</p>
+      </div>
+      <ul class="mt-12 divide-y divide-cream-line overflow-hidden rounded-lg border border-cream-line bg-cream">
+        {list.map((m) => (
+          <li class="grid gap-x-8 gap-y-4 p-6 sm:p-8 lg:grid-cols-[9rem_1fr_1.35fr]">
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 lg:block">
+              <p class="font-medium">{m.who}</p>
+              <p class="text-sm text-ink-muted lg:mt-1">{m.when}</p>
+            </div>
+            <div>
+              <p class="text-sm text-ink-muted">Consult note</p>
+              <p class="mt-1 leading-relaxed">{m.note}</p>
+            </div>
+            <div class:list={['border-l-2 pl-5', m.draft ? 'border-brass' : 'border-ink/30']}>
+              <p class="eyebrow">{m.tag}</p>
+              {m.draft && <p class="mt-2 leading-relaxed">{m.draft}</p>}
+              <p class="mt-2 text-sm leading-relaxed text-ink-muted text-pretty">{m.rule}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <MedSpaCalculator
+    heading="What are the maybes worth?"
+    body="The first two are in your booking software. The last is a guess, so move it and see how much the answer depends on it."
+    labels={{
+      total: 'Consultations in the last 90 days', booked: 'Of those, how many had a treatment or booked one', value: 'Average first treatment, in dollars',
+      share: 'Share who book once someone follows up', gap: 'never booked', back: 'book, at that share', worth: 'in first treatments',
+    }}
+    start={{ total: 60, booked: 36, value: 600, share: 15 }}
+    notes={{
+      empty: 'Enter how many consultations you did in the last 90 days.',
+      over: 'More booked than seen, so we have counted everyone as booked. Check the two numbers.',
+      small: 'Nearly everyone who came in booked. You probably do not need help with this.',
+      gap: '{n} in every 100 consultations ended without a booking.',
+    }}
+  >The starting numbers are made up, so type your own.</MedSpaCalculator>
+
+  <section class="container-wide grid gap-12 py-24 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <div class="lg:sticky lg:top-28">
+        <p class="eyebrow">Ten working days</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">What happens, and who does it.</h2>
+        <p class="mt-5 leading-relaxed text-ink-muted text-pretty">This is the first part of the <a href="/med-spas#sprint" class="link-quiet text-ink">{SPRINT}</a>. <a href="/med-spas/rebooking" class="link-quiet text-ink">Patients due back</a> and <a href="/med-spas/replies" class="link-quiet text-ink">new inquiries</a> run alongside it.</p>
+      </div>
+    </div>
+    <ol class="divide-y divide-cream-line border-y border-cream-line lg:col-span-8">
+      {days.map((d) => (
+        <li class="grid gap-2 py-7 sm:grid-cols-[8rem_1fr]">
+          <span class="font-display text-lg text-brass-deep">{d.when}</span>
+          <div>
+            <h3 class="text-xl">{d.title}</h3>
+            <p class="mt-2 leading-relaxed text-ink-muted text-pretty">{d.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="container-wide grid gap-10 border-t border-cream-line pt-24 lg:grid-cols-12" aria-labelledby="faq-heading">
+    <div class="lg:col-span-4">
+      <p class="eyebrow">Questions owners ask</p>
+      <h2 id="faq-heading" class="mt-4 text-3xl text-balance sm:text-4xl">Your notes, your patients.</h2>
+      <p class="mt-5 text-sm leading-relaxed text-ink-muted text-pretty">California treats consult notes as <a href={SOURCES.confidentiality} rel="noopener nofollow" target="_blank" class="link-quiet text-ink">confidential medical information</a>. This page is general information, not legal advice.</p>
+    </div>
+    <dl class="divide-y divide-cream-line border-y border-cream-line lg:col-span-8">
+      {faq.map((f) => (
+        <div class="py-7">
+          <dt class="font-display text-xl">{f.q}</dt>
+          <dd class="mt-3 leading-relaxed text-ink-muted text-pretty">{f.a}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <CTA
+    source="med_spas_consults"
+    headline="Let’s count the maybes."
+    body="Thirty minutes at your screen or on a call. If nearly everyone who came in has booked, you will have checked. If not, we will tell you what two weeks would change, and the fixed price for it."
+    principal
+  />
+</BaseLayout>

@@ -1,5 +1,5 @@
 ---
-// The med spa workflow: two lists become drafts, a person at the spa approves,
+// The med spa workflow: three lists become drafts, a person at the spa approves,
 // the spa's own system sends. Anything clinical goes to a nurse instead. Brass
 // is reserved for the human nodes, as in HumanInLoop.
 export interface Props { class?: string }
@@ -7,7 +7,7 @@ const { class: cls = '' } = Astro.props;
 ---
 <figure class={`overflow-x-auto ${cls}`}>
   <svg viewBox="0 0 960 246" class="block h-auto w-full min-w-[720px]" role="img" aria-labelledby="aas-title">
-    <title id="aas-title">Patients due back and new inquiries are sorted. Booking, price and reminder messages are drafted and go to your team to approve. Anything clinical goes to your nurse to answer. Your own system sends the result.</title>
+    <title id="aas-title">Consults that never booked, patients due back and new inquiries are sorted. Booking, price and reminder messages are drafted and go to your team to approve. Anything clinical goes to your nurse to answer. Your own system sends the result.</title>
     <style>
       .aas-box   { fill: var(--color-cream); stroke: var(--color-ink); stroke-width: 1.5; }
       .aas-human { fill: var(--color-brass); stroke: var(--color-brass-deep); stroke-width: 1.5; }
@@ -21,13 +21,15 @@ const { class: cls = '' } = Astro.props;
       </marker>
     </defs>
 
-    <rect x="20" y="40" width="180" height="50" rx="4" class="aas-box" />
-    <text x="110" y="70" text-anchor="middle" class="aas-label">Patients due back</text>
-    <rect x="20" y="160" width="180" height="50" rx="4" class="aas-box" />
-    <text x="110" y="190" text-anchor="middle" class="aas-label">New inquiries</text>
+    <rect x="20" y="20" width="180" height="50" rx="4" class="aas-box" />
+    <text x="110" y="50" text-anchor="middle" class="aas-label">Unbooked consults</text>
+    <rect x="20" y="100" width="180" height="50" rx="4" class="aas-box" />
+    <text x="110" y="130" text-anchor="middle" class="aas-label">Patients due back</text>
+    <rect x="20" y="180" width="180" height="50" rx="4" class="aas-box" />
+    <text x="110" y="210" text-anchor="middle" class="aas-label">New inquiries</text>
 
-    <path d="M200 65 H232 V125 H268" class="aas-flow" marker-end="url(#aas-arrow)" />
-    <path d="M200 185 H232 V125" class="aas-flow" />
+    <path d="M200 125 H268" class="aas-flow" marker-end="url(#aas-arrow)" />
+    <path d="M200 45 H232 V205 H200" class="aas-flow" />
     <rect x="268" y="100" width="156" height="50" rx="4" class="aas-box" />
     <text x="346" y="130" text-anchor="middle" class="aas-label">Sorted and drafted</text>
 

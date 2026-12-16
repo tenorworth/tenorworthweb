@@ -150,9 +150,6 @@ Arka`,
 export const isMedSpa = (sector: string | null) => sector === 'med-spas';
 export const RESULT_PLACEHOLDER = '[their result: "Yours took 5 hours. The quickest took 6 minutes."]';
 
-// Recommended on 2026-12-15 for the first three clients, and the price on /med-spas. Change both.
-const MED_SPA_INTRO = '$1,500';
-
 // "Cynthia (surname to find)" greets as Cynthia, "Dr. Chang" as Dr. Chang, and an owner nobody
 // has named yet leaves a gap to fill.
 function greeting(name: string): string {
@@ -181,9 +178,9 @@ Arka, Tenorworth`,
 
 I sent local med spas the same question a new patient would ask, all on the same day. ${result}
 
-The second question matters more, and only you can answer it: of everyone you treated in October and November, how many have their next visit booked?
+The second question matters more, and only you can answer it: of everyone who came in for a consultation in the last 90 days, how many never booked, and does anyone know why?
 
-I run a two-week, fixed-price sprint that finds those patients in your own software and drafts the messages for your team to approve. The patient list stays in your software. You would be one of my first three med spas, so the price is ${MED_SPA_INTRO} and I ask to publish the before-and-after numbers. How it works: https://tenorworth.com/med-spas
+I run a two-week, fixed-price sprint that finds those people, works out the reason from your own notes, and drafts a follow-up for your team to approve. Names stay in your software. You would be one of my first three med spas, so the price is lower and I ask to publish the before-and-after numbers. How it works: https://tenorworth.com/med-spas
 
 Could I have fifteen minutes this week? The one-page note on your replies is yours either way.
 
@@ -195,7 +192,7 @@ If you would rather not hear from me, reply "no" and I will not write again.`,
       return {
         channel: 'email', step, title: 'Touch 3: email, one thing to try without me',
         subject: `Re: ${ctx.orgName}: how long a new patient waits for a reply`,
-        body: `${first}, one thing to try without me: in your booking software, list everyone treated in October and November with no future visit. If the number is small, you don't need me. If it isn't, I can have the messages ready for your approval in a week.
+        body: `${first}, one thing to try without me: in your booking software, list the consultations from the last 90 days with no treatment after them, and write down why next to each one. If the list is short, you don't need me. If it isn't, I can have the follow-ups ready for your approval in a week.
 
 Arka`,
       };
@@ -203,7 +200,7 @@ Arka`,
       return {
         channel: 'email', step, title: 'Touch 4: close',
         subject: `Re: ${ctx.orgName}: how long a new patient waits for a reply`,
-        body: `${first}, closing the loop. If rebooking or slow replies become a problem later in the year, I am in San Diego and easy to find. Thank you for reading.
+        body: `${first}, closing the loop. If unbooked consultations or slow replies become a problem later in the year, I am in San Diego and easy to find. Thank you for reading.
 
 Arka`,
       };
