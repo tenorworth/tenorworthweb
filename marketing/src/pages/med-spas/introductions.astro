@@ -48,10 +48,11 @@ const please = [
 ];
 
 const pages = [
-  { href: '/med-spas', label: 'The offer', body: 'What the two weeks include, the price, and the free reply check.' },
+  { href: '/med-spas/bay-area', label: 'The offer, Bay Area', body: 'What the two weeks include, the price, and how it runs on a shared screen.' },
+  { href: '/med-spas', label: 'The offer, San Diego', body: 'The same two weeks and price, in person.' },
   { href: '/med-spas/rebooking', label: 'Patients due back', body: 'With a calculator. The best one to open together on a phone.' },
   { href: '/med-spas/replies', label: 'New inquiries', body: 'What the front desk would see, and what goes to the nurse.' },
-  { href: '/insights/med-spa-patients-due-back-san-diego', label: 'Do it yourself', body: 'A step-by-step article. Good for an owner who is not ready to talk.' },
+  { href: '/insights/med-spa-patients-due-back-san-diego', label: 'Do it yourself', body: 'A step-by-step article. Good for an owner who is not ready to talk.', wide: true },
 ];
 
 const title = 'If you know med spa owners';
@@ -119,9 +120,16 @@ const description = 'What Tenorworth does for med spas in one minute, who it sui
     <div class="lg:col-span-6">
       <div class="rounded-lg border border-cream-line bg-white/50 p-6 sm:p-8 lg:sticky lg:top-28">
         <p class="eyebrow">Words you can send</p>
-        <div id="intro-text" class="mt-4 space-y-4 leading-relaxed">
-          <p>Hi [owner], meet Arka at Tenorworth in San Diego. He spends two weeks with a med spa finding patients who are due back with no date, and getting new inquiries answered faster. Your team approves every message.</p>
-          <p>Here is what it looks like: <span data-share-link>{SITE.url.replace('https://', '')}/med-spas</span></p>
+        <fieldset class="mt-4">
+          <legend class="text-sm text-ink-muted">Where is the med spa?</legend>
+          <div class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+            <label class="flex items-center gap-2"><input type="radio" name="area" value="bay-area" class="accent-ink" checked /> Bay Area</label>
+            <label class="flex items-center gap-2"><input type="radio" name="area" value="san-diego" class="accent-ink" /> San Diego</label>
+          </div>
+        </fieldset>
+        <div id="intro-text" class="mt-5 space-y-4 border-t border-cream-line pt-5 leading-relaxed">
+          <p>Hi [owner], meet Arka at Tenorworth in San Diego. He spends two weeks with a med spa<span data-how>, on a shared screen,</span> finding patients who are due back with no date, and getting new inquiries answered faster. Your team approves every message.</p>
+          <p>Here is what it looks like: <span data-share-link>{SITE.url.replace('https://', '')}/med-spas/bay-area</span></p>
           <p>Arka, [owner] runs [med spa] in [city]. I’ll let you two take it from here.</p>
         </div>
         <div class="mt-6 flex flex-wrap items-center gap-4 border-t border-cream-line pt-5">
@@ -158,7 +166,7 @@ const description = 'What Tenorworth does for med spas in one minute, who it sui
     <p id="tagged-note" class="mt-4 max-w-2xl text-ink-muted text-pretty" hidden>You opened your own link, so every page you open or share from here is credited to you.</p>
     <ul class="mt-10 grid gap-px overflow-hidden rounded-lg border border-cream-line bg-cream-line sm:grid-cols-2">
       {pages.map((p) => (
-        <li class="bg-cream">
+        <li class:list={['bg-cream', p.wide && 'sm:col-span-2']}>
           <a href={p.href} class="group block h-full p-7 transition hover:bg-white/60">
             <span class="font-display text-xl group-hover:text-brass-deep">{p.label}</span>
             <span class="mt-2 block leading-relaxed text-ink-muted text-pretty">{p.body}</span>
@@ -174,11 +182,19 @@ const description = 'What Tenorworth does for med spas in one minute, who it sui
     import { partnerSource } from '../../lib/partner';
 
     const tag = partnerSource();
-    if (tag) {
-      const share = document.querySelector('[data-share-link]') as HTMLElement;
-      share.textContent = `${share.textContent}?source=${tag}`;
-      (document.getElementById('tagged-note') as HTMLElement).hidden = false;
-    }
+    if (tag) (document.getElementById('tagged-note') as HTMLElement).hidden = false;
+
+    // The message links to the page for the owner's area, with the sender's tag.
+    const share = document.querySelector('[data-share-link]') as HTMLElement;
+    const how = document.querySelector('[data-how]') as HTMLElement;
+    const base = share.textContent?.replace(/\/med-spas.*$/, '') ?? '';
+    const setArea = () => {
+      const bay = (document.querySelector('input[name="area"]:checked') as HTMLInputElement).value === 'bay-area';
+      share.textContent = `${base}/med-spas${bay ? '/bay-area' : ''}${tag ? `?source=${tag}` : ''}`;
+      how.textContent = bay ? ', on a shared screen,' : '';
+    };
+    for (const r of document.querySelectorAll('input[name="area"]')) r.addEventListener('change', setArea);
+    setArea();
     const state = document.getElementById('copy-state') as HTMLElement;
     document.getElementById('copy-intro')?.addEventListener('click', async () => {
       const text = [...document.querySelectorAll('#intro-text p')].map((p) => p.textContent?.trim()).join('\n\n');

@@ -1,0 +1,95 @@
+---
+import MedSpaLanding from '../../components/MedSpaLanding.astro';
+import { BAY_AREA_COUNT } from '../../config/medSpas';
+
+// The nine Bay Area counties. The offer itself is in MedSpaLanding; what is here
+// is the local count and how the sprint runs when we are not in the room.
+const { counties, asOf } = BAY_AREA_COUNT;
+const total = counties.reduce((n, c) => n + c.n, 0);
+const most = Math.max(...counties.map((c) => c.n));
+
+const distance = [
+  { when: 'Before we start', body: 'We sign a confidentiality agreement and agree times that suit your clinic hours.' },
+  { when: 'The first session', body: 'Someone who knows your booking software shares that window and stays at the keyboard. Together you build the overdue list and write down the day-one numbers.' },
+  { when: 'Over two weeks', body: 'Message drafts and the inquiry list come to your team to approve. Anything that needs deciding gets a short call.' },
+  { when: 'At the end', body: 'We take the same numbers again. You keep the list, the messages and the settings.' },
+];
+---
+<MedSpaLanding
+  path="/med-spas/bay-area"
+  title="Patient rebooking for Bay Area med spas"
+  description="A two-week, fixed-price sprint for independent Bay Area med spas, run on a shared screen: find patients due back with no date and answer inquiries faster."
+  eyebrow="For independent med spas in the Bay Area"
+  headline="The Bay Area has more than 300 med spas. Your patients already chose yours."
+  intro="Some of them are due back and have no date. Tenorworth finds them, along with the inquiries nobody has answered yet, and drafts the messages for your team to approve. Two weeks, one fixed price, all on a shared screen."
+  areaServed={[
+    { '@type': 'Place', name: 'San Francisco Bay Area, California' },
+    ...counties.map((c) => ({ '@type': 'AdministrativeArea', name: c.name === 'San Francisco' ? 'San Francisco, California' : `${c.name} County, California` })),
+  ]}
+  cta="med_spas_bay_area"
+  leadSource="med_spa_reply_check_bay_area"
+  withStaff="with your staff on a shared screen"
+  access="The confidentiality agreement is signed before the first shared screen, and it covers any service that helps draft replies. Your staff share only the booking window and stay at the keyboard. We do not record."
+  faq={[
+    { q: 'Are you in the Bay Area?', a: 'No. Tenorworth is based in San Diego. With a Bay Area med spa the sprint runs on a shared screen with your front desk, at times that suit your clinic. The price is the same.' },
+    { q: 'Will you see patient names on the shared screen?', a: 'Yes, some. That is why the confidentiality agreement comes first, why your staff member stays at the keyboard, and why nothing is recorded or copied.' },
+    { q: 'Does it matter which booking software we use?', a: 'It changes what can be switched on, so it is the first thing we look at. On the Bay Area websites we read, the names we saw most were Moxie, Aesthetic Record, Zenoti and Vagaro.' },
+  ]}
+>
+  <section slot="area" class="border-b border-cream-line bg-cream-deep/50">
+    <div class="container-wide grid gap-12 py-24 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="eyebrow">Our count, {asOf}</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">A stranger has {total} places to compare. A past patient has a favorite.</h2>
+        <p class="mt-6 leading-relaxed text-ink-muted text-pretty">
+          Walnut Creek alone has 24. San Jose has 35 and San Francisco 32. Winning someone new
+          means standing out among all of them. Someone who is due back already knows your front
+          desk by name, and may only need to be asked.
+        </p>
+      </div>
+      <figure class="lg:col-span-7">
+        <figcaption class="text-sm font-medium">Med spa locations by county</figcaption>
+        <table class="mt-5 w-full border-collapse">
+          <caption class="sr-only">Med spa locations counted in each of the nine Bay Area counties, {asOf}</caption>
+          <thead class="sr-only"><tr><th scope="col">County</th><th scope="col">Locations</th></tr></thead>
+          <tbody>
+            {counties.map((c) => (
+              <tr>
+                <th scope="row" class="w-28 py-1.5 pr-4 text-left text-sm font-normal whitespace-nowrap sm:w-32">{c.name}</th>
+                <td class="border-l border-ink/30 py-1.5">
+                  <span class="flex items-center gap-3">
+                    <span class="h-5 shrink-0 rounded-r bg-ink" style={`width: calc((100% - 3rem) * ${(c.n / most).toFixed(4)})`} aria-hidden="true"></span>
+                    <span class="text-sm tabular-nums">{c.n}</span>
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="mt-6 text-sm leading-relaxed text-ink-muted text-pretty">
+          Counted by Tenorworth from Overture Maps listings and one reading of each business’s
+          website. Chains and second locations are included. Nobody was phoned, so a few may have
+          closed, and some are missing.
+        </p>
+      </figure>
+    </div>
+  </section>
+
+  <section slot="how" class="border-b border-cream-line">
+    <div class="container-wide py-24">
+      <div class="max-w-2xl">
+        <p class="eyebrow">How it runs from San Diego</p>
+        <h2 class="mt-4 text-3xl text-balance sm:text-4xl">Your front desk, your screen, our two weeks.</h2>
+      </div>
+      <ol class="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        {distance.map((d, i) => (
+          <li class="border-t border-ink/20 pt-5">
+            <span class="font-display text-xl text-brass">0{i + 1}</span>
+            <h3 class="mt-3 text-xl">{d.when}</h3>
+            <p class="mt-2 leading-relaxed text-ink-muted text-pretty">{d.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</MedSpaLanding>

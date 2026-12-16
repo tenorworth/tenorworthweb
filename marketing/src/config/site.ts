@@ -53,7 +53,7 @@ export const NAV = [
 // /card is deliberately absent: it is the in-person contact page behind the QR
 // code and NFC tag (noindex), not a page for search. So is /med-spas/introductions,
 // the page sent to people who know med spa owners.
-export const ROUTES = ['', 'services', 'med-spas', 'med-spas/rebooking', 'med-spas/replies', 'insights', 'about', 'contact', 'book', 'privacy'] as const;
+export const ROUTES = ['', 'services', 'med-spas', 'med-spas/bay-area', 'med-spas/rebooking', 'med-spas/replies', 'insights', 'about', 'contact', 'book', 'privacy'] as const;
 
 // In-person contact card (/card) and the vCard it offers (/arka-bala.vcf).
 // The QR code and NFC tag both point at /card; `?s=qr` / `?s=nfc` tell the

@@ -29,7 +29,7 @@ const schema = {
   url: `${SITE.url}/insights/industry/${id}`,
   description,
   about: { '@type': 'Thing', name: industry.name },
-  spatialCoverage: { '@type': 'Place', name: `${industry.region}, California` },
+  spatialCoverage: { '@type': 'Place', name: industry.region === 'California' ? 'California' : `${industry.region}, California` },
   isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
   hasPart: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.data.title, url: `${SITE.url}/insights/${p.id}` })),
 };
@@ -57,10 +57,17 @@ const breadcrumbs = {
     </nav>
     <h1 class="mt-6 max-w-3xl text-5xl leading-[1.05] text-balance sm:text-6xl">{title}.</h1>
     <p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted text-pretty">
-      On site within the week in {industry.cities.join(', ')}, and anywhere else in {industry.region}.
+      {industry.reach ?? `On site within the week in ${industry.cities.join(', ')}, and anywhere else in ${industry.region}.`}
     </p>
-    {!industry.service.startsWith('/services') && (
-      <a href={industry.service} class="btn-primary mt-10" data-event="service_click" data-industry={industry.id}>See what we do for {industry.lower}</a>
+    {industry.servicePages && (
+      <div class="mt-10">
+        <p class="text-sm font-medium">See what we do for</p>
+        <div class="mt-4 flex flex-wrap gap-3">
+          {industry.servicePages.map((p) => (
+            <a href={p.href} class="btn-primary" data-event="service_click" data-industry={industry.id}>{p.label}</a>
+          ))}
+        </div>
+      </div>
     )}
   </section>
 

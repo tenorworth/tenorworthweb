@@ -21,10 +21,14 @@ export interface Industry {
   short: string;
   region: string;
   cities: string[];
+  // Where we turn up, when "on site within the week" in those cities is not true.
+  reach?: string;
   problem: string;
   deployed: string;
   measure: string;
   service: string;
+  // Offer pages by area, for a sector that has more than one.
+  servicePages?: { href: string; label: string }[];
 }
 
 export const INDUSTRIES: Record<IndustryId, Industry> = {
@@ -105,12 +109,17 @@ export const INDUSTRIES: Record<IndustryId, Industry> = {
     name: 'Med spas',
     lower: 'med spas',
     short: 'Med spas',
-    region: 'San Diego',
-    cities: ['Point Loma', 'La Jolla', 'Mission Valley', 'Carlsbad'],
+    region: 'California',
+    cities: ['San Diego', 'Los Angeles', 'San Francisco', 'San Jose'],
+    reach: 'In person in San Diego. On a shared screen everywhere else in the state, from the Bay Area to Orange County.',
     problem: 'Patients come due every three or four months and leave without a date. New inquiries wait until someone is free.',
     deployed: 'A list of who is due back and one list of open inquiries, each with a drafted message. Your team approves, your own system sends.',
     measure: 'Share of due patients with a date booked. Minutes to first reply.',
     service: '/med-spas',
+    servicePages: [
+      { href: '/med-spas', label: 'San Diego med spas' },
+      { href: '/med-spas/bay-area', label: 'Bay Area med spas' },
+    ],
   },
 };
 
